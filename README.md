@@ -20,4 +20,8 @@ The supplied frames show the score teaser, question one, and the visible opening
 
 `3as-derivative-variations.mp4` is a separate, original silent vertical lesson on studying the variations of `f(x) = x² − 4x + 3`. It follows the Reel-inspired visual language—pale dotted background, navy/orange chips, rounded white cards, and progressive reveals—without reusing the Reel screenshots. The Arabic/French explanation derives `f′(x) = 2(x − 2)`, finds the sign change at `x = 2`, and concludes that the minimum is `−1`. Its animation uses follower-style character reveals, elastic card/chip pops, outline-to-solid heading text, a write-on underline, a brief derivative glitch, animated dividers/checkmarks, and a pop-in parabola PiP.
 
-Re-render it with `python render_3as_maths.py` after installing `requirements-video.txt`.
+Re-render the original cut with `python render_3as_maths.py` after installing `requirements-video.txt`.
+
+`3as-derivative-variations-reference-cut.mp4` is a second, longer-paced cut of the same lesson. It applies the reference study's sequential card reveals, extra reading holds, 30 fps pacing, and a distinct high-contrast mathematical end card. Render it with `python render_3as_maths_reference_cut.py` using the same dependencies.
+
+The comparative frame study and contact sheets are in `reference-analysis/`; the complete 30 fps JPEG frame extraction for both supplied references is archived in `reference-frames-30fps.zip`.
