@@ -126,9 +126,12 @@ def encode(frames: str, audio: str | None, out: str, fps: int = 30,
         cmd += ["-i", audio, "-c:a", "aac", "-b:a", "192k"]
     if dur is not None:
         cmd += ["-t", f"{dur:.3f}"]
-    cmd += ["-c:v", "libx264", "-preset", "slow", "-crf", str(crf),
-            "-pix_fmt", "yuv420p", "-profile:v", "high", "-movflags", "+faststart",
-            "-r", str(fps), out]
+    cmd += ["-vf", "scale=out_range=tv:out_color_matrix=bt709",
+            "-c:v", "libx264", "-preset", "slow", "-crf", str(crf),
+            "-pix_fmt", "yuv420p", "-profile:v", "high",
+            "-colorspace", "bt709", "-color_primaries", "bt709",
+            "-color_trc", "bt709", "-color_range", "tv",
+            "-movflags", "+faststart", "-r", str(fps), out]
     subprocess.run(cmd, check=True, capture_output=True)
     return out
 

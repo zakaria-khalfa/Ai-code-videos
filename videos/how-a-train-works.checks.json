@@ -5,8 +5,8 @@
     "height": 1920,
     "fps": 30.0,
     "audio_codec": "aac",
-    "bitrate_kbps": 1437,
-    "size_mb": 11.05
+    "bitrate_kbps": 1331,
+    "size_mb": 10.24
   },
   "audio": {
     "integrated_lufs": -14.2,
