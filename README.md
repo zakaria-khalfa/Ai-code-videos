@@ -15,3 +15,9 @@ python3 -m http.server 4173 --bind 0.0.0.0
 The animation loops automatically. Hover or focus the circular replay control in the lower-right corner to restart the sequence. Click the Arabic copy button to copy the three answer cues.
 
 The supplied frames show the score teaser, question one, and the visible opening of question two. The recreation follows only that material and does not invent the unseen remainder of the Reel.
+
+## Original 3AS maths video
+
+`3as-derivative-variations.mp4` is a separate, original silent vertical lesson on studying the variations of `f(x) = x² − 4x + 3`. It follows the Reel-inspired visual language—pale dotted background, navy/orange chips, rounded white cards, and progressive reveals—without reusing the Reel screenshots. The Arabic/French explanation derives `f′(x) = 2(x − 2)`, finds the sign change at `x = 2`, and concludes that the minimum is `−1`.
+
+Re-render it with `python render_3as_maths.py` after installing `requirements-video.txt`.
