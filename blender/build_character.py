@@ -68,6 +68,74 @@ def export_glb(path, objects):
     print(f"[build] exported {path}")
 
 
+def _mouth_to_jaw(parts):
+    """Move every mouth vertex from the head group to the jaw group so the
+    Talk action can open/close the lips (anatomy: jaw pivots at the ear)."""
+    mouth = next((p for p in parts if p.name == "Mouth"), None)
+    assert mouth is not None, "Mouth part missing"
+    jaw = mouth.vertex_groups.new(name="jaw")
+    head = mouth.vertex_groups.get("head")
+    n = 0
+    for v in mouth.data.vertices:
+        jaw.add([v.index], 1.0, "REPLACE")
+        if head:
+            head.remove([v.index])
+        n += 1
+    print(f"[build] jaw weights: {n} mouth verts (head -> jaw)")
+    assert n >= 6, f"jaw rebind found only {n} verts"
+
+
+def validate_for_export(char, arm):
+    """Pre-export validation per the 3d-modeling skill (validations.md):
+    applied transforms, consistent normals, no n-gons, power-of-two
+    textures, sane asset naming."""
+    import bmesh
+
+    issues = []
+
+    # unapplied-transforms-export: identity transforms at export time
+    for ob in (char, arm):
+        if any(abs(s - 1.0) > 1e-6 for s in ob.scale):
+            issues.append(f"{ob.name}: scale not applied {tuple(ob.scale)}")
+        if any(abs(a) > 1e-6 for a in ob.rotation_euler):
+            issues.append(f"{ob.name}: rotation not applied")
+    if any(abs(p) > 1e-6 for p in char.location):
+        issues.append(f"PS2_Hero: location not applied {tuple(char.location)}")
+
+    # missing-normals-recalculation + no-ngon-check
+    bm = bmesh.new()
+    bm.from_mesh(char.data)
+    bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
+    ngons = [f for f in bm.faces if len(f.verts) > 4]
+    if ngons:
+        bmesh.ops.triangulate(bm, faces=ngons)
+        print(f"[validate] triangulated {len(ngons)} n-gons")
+    nonmanifold = sum(1 for e in bm.edges if not e.is_manifold)
+    bm.to_mesh(char.data)
+    bm.free()
+    char.data.update()
+    if nonmanifold:
+        # report-only: open edges are intentional in a stylized low-poly build
+        print(f"[validate] {nonmanifold} non-manifold edges (report-only)")
+
+    # non-power-of-two-textures
+    for img in bpy.data.images:
+        w, h = img.size
+        if w and h and (w & (w - 1) or h & (h - 1)):
+            issues.append(f"non-power-of-two texture {img.name}: {w}x{h}")
+
+    # invalid-asset-naming (basename must be [A-Za-z0-9_.-])
+    import re
+    for p in (BLEND_PATH, GLB_PATH):
+        if not re.fullmatch(r"[A-Za-z0-9_.\-]+", os.path.basename(p)):
+            issues.append(f"invalid asset name: {p}")
+
+    if issues:
+        raise SystemExit("[validate] FAILED:\n  " + "\n  ".join(issues))
+    print("[validate] export checks OK "
+          "(transforms / normals / n-gons / POT textures / naming)")
+
+
 def inspect_glb(path):
     """Parse the GLB JSON chunk and report meshes / skins / animations."""
     with open(path, "rb") as f:
@@ -91,7 +159,7 @@ def inspect_glb(path):
     assert meshes, "GLB has no meshes"
     assert skins, "GLB has no skin"
     assert joints >= 20, f"too few joints: {joints}"
-    assert "Walk" in anims and "Idle" in anims, f"missing animations: {anims}"
+    assert {"Walk", "Idle", "Talk"} <= set(anims), f"missing animations: {anims}"
     return {"tris": tris, "joints": joints, "animations": anims}
 
 
@@ -145,6 +213,9 @@ def main():
             continue
         rig.skin_part(p, arm, rig.part_bone_list(p.name))
 
+    print("== jaw weights (mouth -> jaw bone) ==")
+    _mouth_to_jaw(parts)
+
     print("== join ==")
     mesh_parts = [p for p in parts if p.type == "MESH"]
     char = geometry.join_objects(mesh_parts, "PS2_Hero")
@@ -161,6 +232,7 @@ def main():
     print("== animations ==")
     rig.make_walk_action(arm)
     rig.make_idle_action(arm)
+    rig.make_talk_action(arm)
     arm.animation_data.action = None
 
     # reset pose to rest — keyframing leaves the last keyed values on the
@@ -174,6 +246,9 @@ def main():
     dev = rig._rest_deviation(arm)
     print(f"[build] pose reset, deviation {dev*1000:.1f} mm")
     assert dev < 0.015, f"pose did not return to rest: {dev:.3f} m"
+
+    print("== pre-export validation ==")
+    validate_for_export(char, arm)
 
     tris = len(char.data.polygons)
     print(f"[build] PS2_Hero: {len(char.data.vertices)} verts, {tris} tris, "

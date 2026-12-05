@@ -23,13 +23,14 @@ import { buildWorld } from './world.js';
 
 const state = {
   mode: 'quad',            // 'quad' | 'turn' | 'world'
-  anim: 'Idle',            // 'Idle' | 'Walk'
+  anim: 'Idle',            // 'Idle' | 'Walk' | 'Talk'
   bones: false,
   wire: false,
   turnAngle: 0,            // user + auto azimuth for turntable / world
   worldAngle: 0,
   dragging: false,
   lastX: 0,
+  talk: false,             // ?talk=1: cinematic talking-head shot
 };
 
 const canvas = document.getElementById('gl');
@@ -266,6 +267,39 @@ function renderWorld() {
 
 const params = new URLSearchParams(location.search);
 
+// ------------------------------------------------------- talking-head shot
+const TALK_POS = new THREE.Vector3(1.55, 0, -1.15); // warm pedestal rim light
+const talkHead = new THREE.Vector3();
+
+function enterTalk() {
+  document.querySelectorAll('.hud, #controls')
+    .forEach((el) => el.classList.add('hidden'));
+  state.bones = false;
+  setMode('world');          // move into the ruins (locks Walk)
+  setAnim('Talk');           // then override with the talk clip
+  character.setOverlay(false);
+  worldCam.fov = 36;         // tighter lens for portrait compression
+  worldCam.updateProjectionMatrix();
+  state.talk = true;
+}
+
+function updateTalkShot(t) {
+  const root = character.root;
+  root.position.copy(TALK_POS);
+  // slow interview drift around the head
+  const az = 0.55 + Math.sin(t * 0.22) * 0.10;
+  const dist = 1.18 + Math.sin(t * 0.17) * 0.03;
+  const h = 1.60 + Math.sin(t * 0.31) * 0.015;
+  talkHead.set(TALK_POS.x, 1.575, TALK_POS.z);
+  const cx = talkHead.x + Math.sin(az) * dist;
+  const cz = talkHead.z + Math.cos(az) * dist;
+  worldCam.position.set(cx, h, cz);
+  worldCam.lookAt(talkHead.x, talkHead.y - 0.05, talkHead.z);
+  // character faces the lens, glancing slightly off-camera
+  root.lookAt(cx, TALK_POS.y, cz);
+  root.rotateY(-0.16);
+}
+
 function frame() {
   const dt = Math.min(clock.getDelta(), 0.1);
   const t = clock.elapsedTime;
@@ -285,13 +319,18 @@ function frame() {
   character?.updateOverlay();
 
   if (state.mode === 'world') {
-    world.update(dt, t, character?.root);
-    if (!state.dragging) state.worldAngle += dt * 0.06;
-    const a = state.worldAngle;
-    worldCam.position.set(
-      Math.sin(a) * 13, 4.6, Math.cos(a) * 13,
-    );
-    worldCam.lookAt(0, 1.1, 0);
+    if (state.talk) {
+      world.update(dt, t, null);      // glow pulse only — no path walking
+      updateTalkShot(t);
+    } else {
+      world.update(dt, t, character?.root);
+      if (!state.dragging) state.worldAngle += dt * 0.06;
+      const a = state.worldAngle;
+      worldCam.position.set(
+        Math.sin(a) * 13, 4.6, Math.cos(a) * 13,
+      );
+      worldCam.lookAt(0, 1.1, 0);
+    }
     post.renderLow(renderWorld);
   } else if (state.mode === 'turn') {
     if (!state.dragging) state.turnAngle += dt * 0.45;
@@ -341,6 +380,8 @@ async function boot() {
   statsLeft.textContent =
     `TRIS ${character.triCount}  BONES ${character.deformCount}`;
   statsRight.textContent = 'GLB // SKINNED';
+
+  if (params.has('talk')) enterTalk();
 
   loadingEl.classList.add('hidden');
   renderer.setAnimationLoop(frame);

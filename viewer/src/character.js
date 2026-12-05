@@ -212,6 +212,10 @@ export async function loadCharacter(url, onProgress) {
     mixer,
     actions,
     updateOverlay,
+    setOverlay(on) {
+      bonesGroup.visible = on;
+      for (const w of widgets) w.visible = on;
+    },
     triCount: Math.round(triCount),
     boneCount,
     deformCount,

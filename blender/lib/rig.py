@@ -20,8 +20,10 @@ DEFORM_BONES = [
     ("hips",    (0, 0, 0.92),     (0, 0, 1.04),   "root",    False),
     ("spine",   (0, 0, 1.04),     (0, 0, 1.18),   "hips",    True),
     ("chest",   (0, 0, 1.18),     (0, 0, 1.36),   "spine",   True),
-    ("neck",    (0, 0, 1.36),     (0, 0, 1.47),   "chest",   True),
+    ("neck",    (0, 0, 1.36),     (0, 0, 1.47),   "chest",    True),
     ("head",    (0, 0, 1.47),     (0, 0, 1.70),   "neck",    True),
+    # jaw pivots below the ear and carries the mouth verts (Talk action)
+    ("jaw",     (0, -0.05, 1.53), (0, -0.13, 1.53), "head",  False),
 ]
 
 SIDE_BONES = [
@@ -526,6 +528,59 @@ def make_idle_action(arm_obj):
     bpy.ops.object.mode_set(mode='OBJECT')
     _smooth_loop(action)
     print(f"[rig] Idle action: {sum(1 for _ in _iter_fcurves(action))} fcurves")
+    return action
+
+
+def make_talk_action(arm_obj):
+    """96-frame talking loop (1..97): conversational head gestures plus
+    jaw "syllables" — irregular open/close pops with short pauses, keyed
+    as world-space location deltas on the jaw bone (mouth verts)."""
+    action = _new_action(arm_obj, "Talk")
+    bpy.context.view_layer.objects.active = arm_obj
+    bpy.ops.object.mode_set(mode='POSE')
+
+    # breathing under the speech
+    for f, dz in ((1, 0), (24, 0.005), (48, 0), (72, 0.005), (97, 0)):
+        _key_loc(arm_obj, "hips", f, (0, 0, dz))
+    _key_rot(arm_obj, "spine", 1, rx=1.5)
+    _key_rot(arm_obj, "spine", 48, rx=2.3)
+    _key_rot(arm_obj, "spine", 97, rx=1.5)
+
+    # head gestures: turns, nods, a tilt — mid-conversation cadence
+    for f, rx, ry, rz in (
+        (1, 0, 0, 0),
+        (12, -2, -7, 0),
+        (26, -1, 4, 1.5),
+        (40, -3, -3, -1),
+        (55, -1, 7, 0),
+        (70, -2.5, -4, 1),
+        (84, 1, 3, 0),
+        (97, 0, 0, 0),
+    ):
+        _key_rot(arm_obj, "head", f, rx=rx, ry=ry, rz=rz)
+    # neck follows a beat behind the head
+    for f, rx, ry in ((1, 0, 0), (14, -1, -3), (42, -1, 2),
+                      (70, -1, -2), (97, 0, 0)):
+        _key_rot(arm_obj, "neck", f, rx=rx, ry=ry)
+
+    # jaw syllables: dz = mouth drop in metres (0 = lips closed)
+    speech = (
+        (1, 0), (5, -0.007), (8, -0.002), (11, -0.008), (14, 0),
+        (19, -0.006), (22, -0.008), (25, -0.001), (29, 0),
+        (34, -0.007), (37, -0.003), (41, -0.008), (44, 0),
+        (49, -0.005), (52, -0.008), (55, -0.002), (59, 0),
+        (64, -0.007), (67, -0.004), (71, -0.008), (74, 0),
+        (79, -0.006), (83, -0.008), (87, -0.002), (91, 0),
+        (94, -0.005), (97, 0),
+    )
+    for f, dz in speech:
+        # drop the jaw and ease the lips slightly forward off the face
+        _key_loc(arm_obj, "jaw", f,
+                 (0, -0.0012 if dz < -0.003 else 0.0, dz))
+
+    bpy.ops.object.mode_set(mode='OBJECT')
+    _smooth_loop(action)
+    print(f"[rig] Talk action: {sum(1 for _ in _iter_fcurves(action))} fcurves")
     return action
 
 
