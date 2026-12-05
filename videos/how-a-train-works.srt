@@ -1,0 +1,147 @@
+1
+00:00:00,340 --> 00:00:01,981
+On a diesel locomotive, the
+
+2
+00:00:02,001 --> 00:00:03,894
+engine never turns the wheels.
+
+3
+00:00:03,914 --> 00:00:05,700
+Something else does.
+
+4
+00:00:06,100 --> 00:00:07,969
+The engine spins a generator,
+
+5
+00:00:07,989 --> 00:00:09,194
+and the generator makes
+
+6
+00:00:09,214 --> 00:00:10,612
+electricity.
+
+7
+00:00:11,012 --> 00:00:12,431
+Cables carry that current down
+
+8
+00:00:12,451 --> 00:00:13,861
+to the bogies, the frames
+
+9
+00:00:13,881 --> 00:00:14,949
+that hold each end of
+
+10
+00:00:14,969 --> 00:00:16,229
+the train.
+
+11
+00:00:16,029 --> 00:00:17,776
+Beside every axle hangs a
+
+12
+00:00:17,796 --> 00:00:19,208
+traction motor.
+
+13
+00:00:19,228 --> 00:00:21,073
+Its gears turn the axle,
+
+14
+00:00:21,093 --> 00:00:22,513
+and the axle turns the
+
+15
+00:00:22,533 --> 00:00:23,898
+wheels.
+
+16
+00:00:24,298 --> 00:00:25,558
+But the real trick is
+
+17
+00:00:25,578 --> 00:00:26,929
+steel on steel.
+
+18
+00:00:26,949 --> 00:00:28,506
+A steel wheel loses about
+
+19
+00:00:28,526 --> 00:00:29,877
+a tenth of the energy
+
+20
+00:00:29,897 --> 00:00:32,002
+a rubber tire loses.
+
+21
+00:00:31,802 --> 00:00:33,271
+The contact patch is smaller
+
+22
+00:00:33,291 --> 00:00:34,907
+than a coin, carrying six
+
+23
+00:00:34,927 --> 00:00:36,118
+tonnes.
+
+24
+00:00:36,518 --> 00:00:38,091
+The treads are cone-shaped.
+
+25
+00:00:38,111 --> 00:00:39,500
+On a curve, the outer
+
+26
+00:00:39,520 --> 00:00:40,936
+wheel rides a bigger circle
+
+27
+00:00:40,956 --> 00:00:43,016
+and steers the axle round.
+
+28
+00:00:42,816 --> 00:00:44,490
+The flange isn't steering.
+
+29
+00:00:44,510 --> 00:00:46,214
+It's the seatbelt.
+
+30
+00:00:46,614 --> 00:00:48,337
+Brakes run the opposite way.
+
+31
+00:00:48,357 --> 00:00:49,957
+Air pressure holds them off,
+
+32
+00:00:49,977 --> 00:00:51,494
+and losing that pressure clamps
+
+33
+00:00:51,514 --> 00:00:52,941
+every wheel.
+
+34
+00:00:53,341 --> 00:00:55,989
+Steel, current and air, agreeing
+
+35
+00:00:56,009 --> 00:00:57,465
+on one speed.
+
+36
+00:00:57,485 --> 00:00:59,284
+That's how one engine moves
+
+37
+00:00:59,304 --> 00:01:01,473
+a hundred wagons.

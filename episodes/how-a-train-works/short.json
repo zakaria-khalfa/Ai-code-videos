@@ -1,0 +1,316 @@
+{
+  "version": 1,
+  "slug": "how-a-train-works",
+  "title": "How a train actually works",
+  "topic": "diesel-electric traction, steel-on-steel guidance, fail-safe air brakes",
+  "audience": "curious general viewers",
+  "field": "engineering",
+  "length_s": 62,
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "style": {
+    "name": "blueprint dusk",
+    "palette": {
+      "bg": "#0B1117",
+      "ink": "#EDF1F5",
+      "dim": "#8296A7",
+      "steel": "#5C7183",
+      "accent": "#F2B233",
+      "accent2": "#58D6E6",
+      "warn": "#E2564A"
+    },
+    "font": "DejaVu Sans",
+    "caption": {
+      "size": 58,
+      "y": 1400,
+      "max_words": 5,
+      "max_chars": 34,
+      "max_w": 920
+    }
+  },
+  "facts": [
+    {
+      "id": "f-diesel-electric",
+      "claim": "In a diesel-electric locomotive the engine drives only a generator; traction motors geared to the axles turn the wheels",
+      "source": "https://en.wikipedia.org/wiki/Diesel%E2%80%93electric_locomotive"
+    },
+    {
+      "id": "f-roll",
+      "claim": "Rolling resistance of a steel wheel on steel rail is about 0.1-0.2% of the load, roughly a tenth of a rubber tire's ~1%",
+      "source": "https://www.sciencedirect.com/topics/engineering/effective-rolling-radius"
+    },
+    {
+      "id": "f-roll2",
+      "claim": "For a given load a steel wheel on steel rail typically has a tenth of the rolling resistance of an inflated rubber tire",
+      "source": "https://www.railengineer.co.uk/why-is-rail-so-efficient/"
+    },
+    {
+      "id": "f-contact",
+      "claim": "A passenger rail wheel's static load is about six tonnes, carried on a contact patch the size of a 20p coin",
+      "source": "https://www.railengineer.co.uk/why-is-rail-so-efficient/"
+    },
+    {
+      "id": "f-taper",
+      "claim": "Rail wheel treads are tapered about 1:20 to 1:40 so the wheelset self-centres; the flange is a safety backstop, not the steering",
+      "source": "https://railwaynews.net/wiki/the-foundation-of-movement-railway-wheelsets-explained"
+    },
+    {
+      "id": "f-air",
+      "claim": "Westinghouse air brakes are fail-safe: brake pipe pressure holds them released, and any loss of that pressure applies them",
+      "source": "https://en.wikipedia.org/wiki/Railway_air_brake"
+    }
+  ],
+  "vo": [
+    {
+      "id": "v01",
+      "shot": "s01",
+      "file": "audio/vo01.wav",
+      "text": "On a diesel locomotive, the engine never turns the wheels. Something else does.",
+      "facts": [
+        "f-diesel-electric"
+      ]
+    },
+    {
+      "id": "v02",
+      "shot": "s02",
+      "file": "audio/vo02.wav",
+      "text": "The engine spins a generator, and the generator makes electricity.",
+      "facts": [
+        "f-diesel-electric"
+      ]
+    },
+    {
+      "id": "v03",
+      "shot": "s03",
+      "file": "audio/vo03.wav",
+      "text": "Cables carry that current down to the bogies, the frames that hold each end of the train.",
+      "facts": [
+        "f-diesel-electric"
+      ]
+    },
+    {
+      "id": "v04",
+      "shot": "s03",
+      "file": "audio/vo04.wav",
+      "text": "Beside every axle hangs a traction motor. Its gears turn the axle, and the axle turns the wheels.",
+      "facts": [
+        "f-diesel-electric"
+      ]
+    },
+    {
+      "id": "v05",
+      "shot": "s04",
+      "file": "audio/vo05.wav",
+      "text": "But the real trick is steel on steel. A steel wheel loses about a tenth of the energy a rubber tire loses.",
+      "facts": [
+        "f-roll",
+        "f-roll2"
+      ]
+    },
+    {
+      "id": "v06",
+      "shot": "s04",
+      "file": "audio/vo06.wav",
+      "text": "The contact patch is smaller than a coin, carrying six tonnes.",
+      "facts": [
+        "f-contact"
+      ]
+    },
+    {
+      "id": "v07",
+      "shot": "s05",
+      "file": "audio/vo07.wav",
+      "text": "The treads are cone-shaped. On a curve, the outer wheel rides a bigger circle and steers the axle round.",
+      "facts": [
+        "f-taper"
+      ]
+    },
+    {
+      "id": "v08",
+      "shot": "s05",
+      "file": "audio/vo08.wav",
+      "text": "The flange isn't steering. It's the seatbelt.",
+      "facts": [
+        "f-taper"
+      ]
+    },
+    {
+      "id": "v09",
+      "shot": "s06",
+      "file": "audio/vo09.wav",
+      "text": "Brakes run the opposite way. Air pressure holds them off, and losing that pressure clamps every wheel.",
+      "facts": [
+        "f-air"
+      ]
+    },
+    {
+      "id": "v10",
+      "shot": "s07",
+      "file": "audio/vo10.wav",
+      "text": "Steel, current and air, agreeing on one speed. That's how one engine moves a hundred wagons.",
+      "facts": []
+    }
+  ],
+  "shots": [
+    {
+      "id": "s01",
+      "title": "Hook",
+      "scene": "engine_wheels",
+      "label": "LOCOMOTIVE",
+      "picture": "Side elevation of a diesel locomotive rolling right to left; body panels cut away to show the engine block with a red cross over it and an arrow pointing past it to the wheels.",
+      "min_s": 4.0,
+      "sfx": [
+        {
+          "kind": "rumble",
+          "at_s": 0.0,
+          "dur_s": 7.0,
+          "level_db": -26
+        },
+        {
+          "kind": "impact",
+          "at_s": 1.2,
+          "dur_s": 0.4,
+          "level_db": -24
+        }
+      ]
+    },
+    {
+      "id": "s02",
+      "title": "Power station",
+      "scene": "engine_generator",
+      "label": "ENGINE \u00b7 GENERATOR",
+      "picture": "Push in on the engine block: pistons rising and falling, crankshaft, then the generator rotor spinning up and current waking up in the cables.",
+      "min_s": 3.5,
+      "sfx": [
+        {
+          "kind": "hum",
+          "at_s": 0.0,
+          "dur_s": 5.0,
+          "level_db": -27
+        }
+      ]
+    },
+    {
+      "id": "s03",
+      "title": "Traction motors",
+      "scene": "bogie_motors",
+      "label": "BOGIE \u00b7 TRACTION MOTOR",
+      "picture": "Cutaway of one bogie from the side: two axles, four wheels, a motor slung beside each axle, pinion meshing with the axle gear, current dashes running down the cable from the body.",
+      "min_s": 7.0,
+      "sfx": [
+        {
+          "kind": "hum",
+          "at_s": 0.0,
+          "dur_s": 9.0,
+          "level_db": -28
+        },
+        {
+          "kind": "blip",
+          "at_s": 2.6,
+          "dur_s": 0.3,
+          "level_db": -24
+        }
+      ]
+    },
+    {
+      "id": "s04",
+      "title": "Steel",
+      "scene": "wheel_rail",
+      "label": "WHEEL \u00b7 RAIL",
+      "picture": "Cross-section of a wheel on a railhead; a magnifier circle shows the tiny contact patch next to a coin outline, then two bars compare the energy a steel wheel loses with a rubber tire.",
+      "min_s": 8.0,
+      "sfx": [
+        {
+          "kind": "rumble",
+          "at_s": 0.0,
+          "dur_s": 10.0,
+          "level_db": -30
+        },
+        {
+          "kind": "blip",
+          "at_s": 3.0,
+          "dur_s": 0.3,
+          "level_db": -24
+        }
+      ]
+    },
+    {
+      "id": "s05",
+      "title": "Taper",
+      "scene": "taper_wheelset",
+      "label": "CONED TREAD",
+      "picture": "Front elevation of a wheelset with the cone tread exaggerated, then a plan view of the same wheelset on a curve: outer wheel takes the longer path, the axle yaws, the flange stays clear of the rail.",
+      "min_s": 8.0,
+      "sfx": [
+        {
+          "kind": "hiss",
+          "at_s": 3.0,
+          "dur_s": 1.2,
+          "level_db": -30
+        },
+        {
+          "kind": "whoosh",
+          "at_s": 6.0,
+          "dur_s": 1.0,
+          "level_db": -30
+        }
+      ]
+    },
+    {
+      "id": "s06",
+      "title": "Brakes",
+      "scene": "air_brake",
+      "label": "FAIL-SAFE",
+      "picture": "Schematic of the air brake: brake pipe along the train, reservoir, cylinder and shoes beside a wheel; a pressure gauge falls and the shoes clamp the wheel.",
+      "min_s": 6.0,
+      "sfx": [
+        {
+          "kind": "hiss",
+          "at_s": 1.0,
+          "dur_s": 1.6,
+          "level_db": -24
+        },
+        {
+          "kind": "impact",
+          "at_s": 3.4,
+          "dur_s": 0.5,
+          "level_db": -22
+        }
+      ]
+    },
+    {
+      "id": "s07",
+      "title": "Payoff",
+      "scene": "closing",
+      "label": "STEEL \u00b7 CURRENT \u00b7 AIR",
+      "picture": "Pull back to the whole train at dusk, three faint system traces converging on the locomotive, the train receding until only the track is left.",
+      "min_s": 6.0,
+      "sfx": [
+        {
+          "kind": "rumble",
+          "at_s": 0.0,
+          "dur_s": 8.0,
+          "level_db": -28
+        },
+        {
+          "kind": "wind",
+          "at_s": 0.0,
+          "dur_s": 8.0,
+          "level_db": -32
+        }
+      ]
+    }
+  ],
+  "post": {
+    "title": "The engine in a train never turns the wheels",
+    "description": "A diesel locomotive is a power station on wheels: the engine only spins a generator, and motors geared to each axle do the moving. Then there is the steel-on-steel trick, the cone-shaped treads that steer a train through curves, and brakes that clamp on when the air fails.",
+    "hashtags": [
+      "#shorts",
+      "#engineering",
+      "#trains",
+      "#railway",
+      "#howitworks"
+    ]
+  }
+}
