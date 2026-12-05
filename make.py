@@ -12,7 +12,7 @@ import json
 import os
 import sys
 
-from engine import audio, checks, render, subs
+from engine import audio, checks, export, render, subs
 from engine.timeline import Timeline
 
 
@@ -59,6 +59,12 @@ def main(argv=None):
     render._init(args.episode)
     os.makedirs(args.outdir, exist_ok=True)
     mp4 = os.path.join(args.outdir, f"{slug}.mp4")
+
+    print("== model")
+    glb, _scene = export.write(args.episode)
+    glb_rep = export.verify(glb)
+    print("   ", glb, {k: glb_rep[k] for k in ("bytes", "meshes", "channels",
+                                               "ok")})
 
     print("== sound")
     mix = build_audio(tl, "build/mix.wav")

@@ -79,18 +79,28 @@ def frame_scan(frames_dir: str, tl, step: int = 45) -> dict:
     }
 
 
+SAFE_TOP, SAFE_BOTTOM, SAFE_RIGHT = 230, 1440, 850
+
+
 def caption_layout(tl) -> dict:
-    """Every card must fit two lines inside the frame and above the UI."""
-    size = tl.spec["style"]["caption"]["size"]
-    y = tl.spec["style"]["caption"]["y"]
-    max_w = tl.spec["style"]["caption"].get("max_w", 920)
+    """Cards must sit inside the reel safe area: y 230..1440, x < 850."""
+    style = tl.spec["style"]["caption"]
+    size = style["size"]
+    y = style["y"]
+    max_w = style.get("max_w", 920)
+    # a card is at most two lines, centred, with the last line on y
+    top = y - size * 1.30
+    bottom = y + size * 0.26
     bad = []
     for c in tl.captions:
         chars = sum(len(w) + 1 for w, _, _ in c.words)
         if chars * size * 0.55 > max_w * 2:
-            bad.append(("too long", " ".join(w for w, _, _ in c.words)))
-    return {"caption_y": y, "safe": y < 1536, "cards": len(tl.captions),
-            "overlong": bad}
+            bad.append(("overlong", " ".join(w for w, _, _ in c.words)))
+    return {"caption_y": y, "caption_top": round(top),
+            "caption_bottom": round(bottom), "caption_max_w": max_w,
+            "safe": bool(top > SAFE_TOP and bottom < SAFE_BOTTOM
+                         and 540 + max_w / 2 <= SAFE_RIGHT),
+            "cards": len(tl.captions), "overlong": bad}
 
 
 def run(tl, video: str, frames_dir: str | None = None) -> dict:

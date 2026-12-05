@@ -1,14 +1,14 @@
 {
-  "title": "The engine in a train never turns the wheels",
-  "description": "A diesel locomotive is a power station on wheels: the engine only spins a generator, and motors geared to each axle do the moving. Then there is the steel-on-steel trick, the cone-shaped treads that steer a train through curves, and brakes that clamp on when the air fails.",
+  "title": "A train's engine never turns the wheels",
+  "description": "Diesel electric locomotives never drive their own wheels. The engine spins a generator, and the electricity pushes.\n\nThat is how a train works. Steel wheel on rail rolls about ten times easier than rubber. A coned tread steers the axle round a curve, and train air brakes clamp down when the pressure drops.\n\nWhich one did you not know? Tell me below.",
   "hashtags": [
-    "#shorts",
+    "#railways",
     "#engineering",
-    "#trains",
-    "#railway",
-    "#howitworks"
+    "#howitworks",
+    "#diesellocomotive",
+    "#steel"
   ],
-  "duration_s": 61.53,
+  "duration_s": 61.59,
   "facts": [
     {
       "id": "f-diesel-electric",
@@ -44,187 +44,192 @@
   "captions": [
     {
       "start": 0.34,
-      "end": 1.98,
-      "text": "On a diesel locomotive, the"
+      "end": 1.36,
+      "text": "One engine."
     },
     {
-      "start": 2.0,
-      "end": 3.89,
-      "text": "engine never turns the wheels."
+      "start": 1.38,
+      "end": 2.81,
+      "text": "A hundred wagons."
     },
     {
-      "start": 3.91,
-      "end": 5.7,
-      "text": "Something else does."
+      "start": 2.83,
+      "end": 3.93,
+      "text": "And the engine never"
     },
     {
-      "start": 6.1,
-      "end": 7.97,
-      "text": "The engine spins a generator,"
+      "start": 3.95,
+      "end": 5.76,
+      "text": "touches a wheel."
     },
     {
-      "start": 7.99,
-      "end": 9.19,
-      "text": "and the generator makes"
+      "start": 6.16,
+      "end": 7.26,
+      "text": "The engine spins a"
     },
     {
-      "start": 9.21,
-      "end": 10.61,
-      "text": "electricity."
+      "start": 7.28,
+      "end": 8.44,
+      "text": "generator, and the"
     },
     {
-      "start": 11.01,
-      "end": 12.43,
+      "start": 8.46,
+      "end": 10.67,
+      "text": "generator makes electricity."
+    },
+    {
+      "start": 11.07,
+      "end": 12.49,
       "text": "Cables carry that current down"
     },
     {
-      "start": 12.45,
-      "end": 13.86,
+      "start": 12.51,
+      "end": 13.92,
       "text": "to the bogies, the frames"
     },
     {
-      "start": 13.88,
-      "end": 14.95,
-      "text": "that hold each end of"
+      "start": 13.94,
+      "end": 14.82,
+      "text": "that hold each end"
     },
     {
-      "start": 14.97,
-      "end": 16.23,
-      "text": "the train."
+      "start": 14.84,
+      "end": 16.28,
+      "text": "of the train."
     },
     {
-      "start": 16.03,
-      "end": 17.78,
-      "text": "Beside every axle hangs a"
+      "start": 16.08,
+      "end": 17.59,
+      "text": "Beside every axle hangs"
     },
     {
-      "start": 17.8,
-      "end": 19.21,
-      "text": "traction motor."
+      "start": 17.61,
+      "end": 19.26,
+      "text": "a traction motor."
     },
     {
-      "start": 19.23,
-      "end": 21.07,
+      "start": 19.28,
+      "end": 21.13,
       "text": "Its gears turn the axle,"
     },
     {
-      "start": 21.09,
-      "end": 22.51,
-      "text": "and the axle turns the"
+      "start": 21.15,
+      "end": 21.94,
+      "text": "and the axle"
     },
     {
-      "start": 22.53,
-      "end": 23.9,
-      "text": "wheels."
+      "start": 21.96,
+      "end": 23.95,
+      "text": "turns the wheels."
     },
     {
-      "start": 24.3,
-      "end": 25.56,
+      "start": 24.35,
+      "end": 25.61,
       "text": "But the real trick is"
     },
     {
-      "start": 25.58,
-      "end": 26.93,
+      "start": 25.63,
+      "end": 26.98,
       "text": "steel on steel."
     },
     {
-      "start": 26.95,
-      "end": 28.51,
+      "start": 27.0,
+      "end": 28.56,
       "text": "A steel wheel loses about"
     },
     {
-      "start": 28.53,
-      "end": 29.88,
+      "start": 28.58,
+      "end": 29.93,
       "text": "a tenth of the energy"
     },
     {
-      "start": 29.9,
-      "end": 32.0,
+      "start": 29.95,
+      "end": 32.06,
       "text": "a rubber tire loses."
     },
     {
-      "start": 31.8,
-      "end": 33.27,
+      "start": 31.86,
+      "end": 33.33,
       "text": "The contact patch is smaller"
     },
     {
-      "start": 33.29,
-      "end": 34.91,
-      "text": "than a coin, carrying six"
+      "start": 33.35,
+      "end": 34.34,
+      "text": "than a coin,"
     },
     {
-      "start": 34.93,
-      "end": 36.12,
-      "text": "tonnes."
+      "start": 34.36,
+      "end": 36.17,
+      "text": "carrying six tonnes."
     },
     {
-      "start": 36.52,
-      "end": 38.09,
+      "start": 36.57,
+      "end": 38.15,
       "text": "The treads are cone-shaped."
     },
     {
-      "start": 38.11,
-      "end": 39.5,
+      "start": 38.17,
+      "end": 39.56,
       "text": "On a curve, the outer"
     },
     {
-      "start": 39.52,
-      "end": 40.94,
+      "start": 39.58,
+      "end": 40.99,
       "text": "wheel rides a bigger circle"
     },
     {
-      "start": 40.96,
-      "end": 43.02,
+      "start": 41.01,
+      "end": 43.07,
       "text": "and steers the axle round."
     },
     {
-      "start": 42.82,
-      "end": 44.49,
+      "start": 42.87,
+      "end": 44.55,
       "text": "The flange isn't steering."
     },
     {
-      "start": 44.51,
-      "end": 46.21,
+      "start": 44.57,
+      "end": 46.27,
       "text": "It's the seatbelt."
     },
     {
-      "start": 46.61,
-      "end": 48.34,
+      "start": 46.67,
+      "end": 48.39,
       "text": "Brakes run the opposite way."
     },
     {
-      "start": 48.36,
-      "end": 49.96,
+      "start": 48.41,
+      "end": 50.01,
       "text": "Air pressure holds them off,"
     },
     {
-      "start": 49.98,
-      "end": 51.49,
-      "text": "and losing that pressure clamps"
+      "start": 50.03,
+      "end": 51.21,
+      "text": "and losing that pressure"
     },
     {
-      "start": 51.51,
-      "end": 52.94,
-      "text": "every wheel."
+      "start": 51.23,
+      "end": 53.0,
+      "text": "clamps every wheel."
     },
     {
-      "start": 53.34,
-      "end": 55.99,
+      "start": 53.4,
+      "end": 56.04,
       "text": "Steel, current and air, agreeing"
     },
     {
-      "start": 56.01,
-      "end": 57.47,
+      "start": 56.06,
+      "end": 57.52,
       "text": "on one speed."
     },
     {
-      "start": 57.49,
-      "end": 59.28,
+      "start": 57.54,
+      "end": 59.34,
       "text": "That's how one engine moves"
     },
     {
-      "start": 59.3,
-      "end": 61.47,
+      "start": 59.36,
+      "end": 61.53,
       "text": "a hundred wagons."
     }
   ]

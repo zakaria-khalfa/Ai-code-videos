@@ -9,19 +9,19 @@ import sys
 import time
 from multiprocessing import Pool
 
-from . import scenes
+from . import scenes3d as scenes
 from .core import Canvas, clamp
 from .look import PAL, apply_grain, background, draw_captions, kicker
 from .timeline import Ctx, Timeline
 
 SCENES = {
-    "engine_wheels": scenes.engine_wheels,
-    "engine_generator": scenes.engine_generator,
-    "bogie_motors": scenes.bogie_motors,
-    "wheel_rail": scenes.wheel_rail,
-    "taper_wheelset": scenes.taper_wheelset,
-    "air_brake": scenes.air_brake,
-    "closing": scenes.closing,
+    "s01_hook": scenes.s01_hook,
+    "s02_generator": scenes.s02_generator,
+    "s03_bogie": scenes.s03_bogie,
+    "s04_steel": scenes.s04_steel,
+    "s05_taper": scenes.s05_taper,
+    "s06_brake": scenes.s06_brake,
+    "s07_closing": scenes.s07_closing,
 }
 
 _BG: dict[str, object] = {}
@@ -31,8 +31,8 @@ _CFG = {"w": 1080, "h": 1920}
 
 def get_bg(name: str):
     if name not in _BG:
-        warm = {"closing": (0.5, 0.60, 0.55, 0.30),
-                "wheel_rail": (0.33, 0.36, 0.5, 0.10)}.get(name)
+        warm = {"s07_closing": (0.5, 0.60, 0.55, 0.26),
+                "s04_steel": (0.33, 0.36, 0.5, 0.08)}.get(name)
         _BG[name] = background(_CFG["w"], _CFG["h"], PAL, grid=True, warm=warm)
     return _BG[name]
 
@@ -47,12 +47,12 @@ def draw_frame(tl: Timeline, T: float, idx: int = 0):
     SCENES[shot.scene](c, k)
 
     # chrome
-    fade = min(1.0, (T + 0.05) / 0.45) * min(1.0, max(0.0, (tl.total - T) / 0.7))
-    kicker(c, shot.label, alpha=0.85 * fade)
-    c.text("SCHEMATIC", (1016, 104), size=15, color=PAL["dim"], alpha=0.45 * fade,
-           bold=True, tracking=2.6, anchor="rs")
+    fade = min(1.0, max(0.0, (tl.total - T) / 0.7))
+    kicker(c, shot.label, (68, 268), alpha=0.80 * fade)
 
     cap = tl.caption_at(T)
+    if shot.scene == "s01_hook":
+        cap = None            # the hook card is the caption
     if cap is not None:
         active = -1
         for i, (_, s, e) in enumerate(cap.words):
@@ -61,8 +61,9 @@ def draw_frame(tl: Timeline, T: float, idx: int = 0):
         a = min(1.0, (T - cap.start + 0.10) / 0.12)
         a *= min(1.0, max(0.0, (cap.end - T) / 0.12))
         words = [(w, i == active) for i, (w, _, _) in enumerate(cap.words)]
-        draw_captions(c, words, size=tl.spec["style"]["caption"]["size"],
-                      y=tl.spec["style"]["caption"]["y"], alpha=clamp(a))
+        cap_style = tl.spec["style"]["caption"]
+        draw_captions(c, words, size=cap_style["size"], y=cap_style["y"],
+                      max_w=cap_style.get("max_w", 880), alpha=clamp(a))
 
     img = c.down()
     img = apply_grain(img, idx)

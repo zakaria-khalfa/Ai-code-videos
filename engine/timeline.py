@@ -151,6 +151,14 @@ def caption_cards(shot: Shot, max_words=5, max_chars=34):
                 chunk.append(w)
             if chunk:
                 cards.append((chunk, vo))
+    # rebalance: never leave a two-word orphan on its own card
+    for _ in range(3):
+        for i in range(len(cards) - 1):
+            cur, nxt = cards[i][0], cards[i + 1][0]
+            if cards[i][1] != cards[i + 1][1]:
+                continue
+            if len(nxt) <= 2 and len(cur) > 2 and len(nxt) < 5:
+                nxt.insert(0, cur.pop())
     out = []
     for i, (words, vo) in enumerate(cards):
         start = words[0].start

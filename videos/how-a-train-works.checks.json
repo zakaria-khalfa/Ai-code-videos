@@ -1,35 +1,38 @@
 {
   "video": {
-    "duration_s": 61.53,
+    "duration_s": 61.6,
     "width": 1080,
     "height": 1920,
     "fps": 30.0,
     "audio_codec": "aac",
-    "bitrate_kbps": 1331,
-    "size_mb": 10.24
+    "bitrate_kbps": 1905,
+    "size_mb": 14.67
   },
   "audio": {
-    "integrated_lufs": -14.2,
-    "lra": 2.7
+    "integrated_lufs": -14.3,
+    "lra": 2.5
   },
   "captions": {
-    "caption_y": 1400,
+    "caption_y": 1360,
+    "caption_top": 1287,
+    "caption_bottom": 1375,
+    "caption_max_w": 615,
     "safe": true,
-    "cards": 37,
+    "cards": 38,
     "overlong": []
   },
   "plan": {
-    "duration_s": 61.53,
+    "duration_s": 61.59,
     "shots": 7
   },
   "frames": {
-    "frames": 1846,
+    "frames": 1848,
     "sampled": 42,
-    "luma_mean": 25.4,
-    "luma_min": 2.0,
+    "luma_mean": 25.6,
+    "luma_min": 3.4,
     "darkest": "01845.jpg",
     "captions_in_range": true,
-    "captions": 37
+    "captions": 38
   },
   "ok": true
 }

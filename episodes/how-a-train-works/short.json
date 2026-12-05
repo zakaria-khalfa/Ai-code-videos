@@ -22,11 +22,11 @@
     },
     "font": "DejaVu Sans",
     "caption": {
-      "size": 58,
-      "y": 1400,
+      "size": 56,
+      "y": 1360,
       "max_words": 5,
-      "max_chars": 34,
-      "max_w": 920
+      "max_chars": 30,
+      "max_w": 615
     }
   },
   "facts": [
@@ -66,7 +66,7 @@
       "id": "v01",
       "shot": "s01",
       "file": "audio/vo01.wav",
-      "text": "On a diesel locomotive, the engine never turns the wheels. Something else does.",
+      "text": "One engine. A hundred wagons. And the engine never touches a wheel.",
       "facts": [
         "f-diesel-electric"
       ]
@@ -156,7 +156,7 @@
     {
       "id": "s01",
       "title": "Hook",
-      "scene": "engine_wheels",
+      "scene": "s01_hook",
       "label": "LOCOMOTIVE",
       "picture": "Side elevation of a diesel locomotive rolling right to left; body panels cut away to show the engine block with a red cross over it and an arrow pointing past it to the wheels.",
       "min_s": 4.0,
@@ -178,7 +178,7 @@
     {
       "id": "s02",
       "title": "Power station",
-      "scene": "engine_generator",
+      "scene": "s02_generator",
       "label": "ENGINE \u00b7 GENERATOR",
       "picture": "Push in on the engine block: pistons rising and falling, crankshaft, then the generator rotor spinning up and current waking up in the cables.",
       "min_s": 3.5,
@@ -194,7 +194,7 @@
     {
       "id": "s03",
       "title": "Traction motors",
-      "scene": "bogie_motors",
+      "scene": "s03_bogie",
       "label": "BOGIE \u00b7 TRACTION MOTOR",
       "picture": "Cutaway of one bogie from the side: two axles, four wheels, a motor slung beside each axle, pinion meshing with the axle gear, current dashes running down the cable from the body.",
       "min_s": 7.0,
@@ -216,7 +216,7 @@
     {
       "id": "s04",
       "title": "Steel",
-      "scene": "wheel_rail",
+      "scene": "s04_steel",
       "label": "WHEEL \u00b7 RAIL",
       "picture": "Cross-section of a wheel on a railhead; a magnifier circle shows the tiny contact patch next to a coin outline, then two bars compare the energy a steel wheel loses with a rubber tire.",
       "min_s": 8.0,
@@ -238,7 +238,7 @@
     {
       "id": "s05",
       "title": "Taper",
-      "scene": "taper_wheelset",
+      "scene": "s05_taper",
       "label": "CONED TREAD",
       "picture": "Front elevation of a wheelset with the cone tread exaggerated, then a plan view of the same wheelset on a curve: outer wheel takes the longer path, the axle yaws, the flange stays clear of the rail.",
       "min_s": 8.0,
@@ -260,7 +260,7 @@
     {
       "id": "s06",
       "title": "Brakes",
-      "scene": "air_brake",
+      "scene": "s06_brake",
       "label": "FAIL-SAFE",
       "picture": "Schematic of the air brake: brake pipe along the train, reservoir, cylinder and shoes beside a wheel; a pressure gauge falls and the shoes clamp the wheel.",
       "min_s": 6.0,
@@ -282,8 +282,8 @@
     {
       "id": "s07",
       "title": "Payoff",
-      "scene": "closing",
-      "label": "STEEL \u00b7 CURRENT \u00b7 AIR",
+      "scene": "s07_closing",
+      "label": "AT SPEED",
       "picture": "Pull back to the whole train at dusk, three faint system traces converging on the locomotive, the train receding until only the track is left.",
       "min_s": 6.0,
       "sfx": [
@@ -303,14 +303,14 @@
     }
   ],
   "post": {
-    "title": "The engine in a train never turns the wheels",
-    "description": "A diesel locomotive is a power station on wheels: the engine only spins a generator, and motors geared to each axle do the moving. Then there is the steel-on-steel trick, the cone-shaped treads that steer a train through curves, and brakes that clamp on when the air fails.",
+    "title": "A train's engine never turns the wheels",
+    "description": "Diesel electric locomotives never drive their own wheels. The engine spins a generator, and the electricity pushes.\n\nThat is how a train works. Steel wheel on rail rolls about ten times easier than rubber. A coned tread steers the axle round a curve, and train air brakes clamp down when the pressure drops.\n\nWhich one did you not know? Tell me below.",
     "hashtags": [
-      "#shorts",
+      "#railways",
       "#engineering",
-      "#trains",
-      "#railway",
-      "#howitworks"
+      "#howitworks",
+      "#diesellocomotive",
+      "#steel"
     ]
   }
 }
