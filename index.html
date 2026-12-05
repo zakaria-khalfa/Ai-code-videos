@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#edf4ff" />
+  <title>Révision — Questions directes</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="reel" aria-label="Animation de révision en français">
+    <section class="canvas" id="canvas" data-scene="teaser" aria-live="polite">
+      <section class="intro" aria-label="SmartStudyDZ score teaser">
+        <div class="brand" aria-label="SmartStudy DZ">
+          <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+            <circle cx="24" cy="24" r="21" fill="#f8fbff" stroke="#193b55" stroke-width="2" />
+            <path d="M9 29 24 15l15 14v9H9z" fill="#f2a33b" stroke="#193b55" stroke-width="2" stroke-linejoin="round" />
+            <path d="M15 31h18v7H15zM19 26h10v5H19z" fill="#fff" stroke="#193b55" stroke-width="1.5" />
+            <path d="M24 15v23" stroke="#193b55" stroke-width="1.5" />
+          </svg>
+          <span>SmartStudy<b>DZ</b></span>
+        </div>
+        <div class="score-block">
+          <div class="score-ring">
+            <svg viewBox="0 0 280 280" aria-hidden="true">
+              <circle class="ring-track" cx="140" cy="140" r="120" />
+              <circle class="ring-progress" id="score-arc" cx="140" cy="140" r="120" />
+            </svg>
+            <div class="score-value"><strong id="score-value">0</strong><small>/20</small></div>
+            <i class="ring-dot" aria-hidden="true"></i>
+          </div>
+          <span class="french-tag" lang="ar" dir="rtl">الفرونسي</span>
+        </div>
+        <div class="promo-claim" lang="ar" dir="rtl">
+          <span class="claim-first">حتى لو </span><strong class="claim-highlight">ما تفهمش حتى كلمة</strong>
+          <span class="claim-second">السر في <b>5 أسئلة</b> يتعاودو كل عام</span>
+        </div>
+        <div class="blurred-question" lang="fr">
+          <span>En 1954, le peuple algérien se soulève contre la colonisation…</span><b>???</b>
+        </div>
+        <div class="mini-steps" aria-label="Five questions">
+          <span data-mini="5">5</span><span data-mini="4">4</span><span data-mini="3">3</span><span data-mini="2">2</span><span data-mini="1">1</span>
+        </div>
+        <div class="fifth-banner" lang="ar" dir="rtl">الخامس وحدو عليه 7 نقاط</div>
+      </section>
+
+      <div class="progress" aria-label="Progression">
+        <span class="points">7 ن</span>
+        <span class="step">4</span>
+        <span class="step">3</span>
+        <span class="step" data-step="2">2</span>
+        <span class="step active" data-step="1">1</span>
+        <span class="check check-one" aria-hidden="true">✓</span>
+      </div>
+
+      <header class="lesson-title">
+        <span class="title-ar title-one" lang="ar" dir="rtl">الأسئلة المباشرة</span>
+        <span class="title-ar title-two" lang="ar" dir="rtl">حضور الكاتب</span>
+        <span class="number number-one">1</span>
+        <span class="number number-two">2</span>
+      </header>
+
+      <div class="topic topic-one">Le champ lexical</div>
+      <div class="topic-two">
+        <span class="pill">Subjectivité</span>
+        <span class="pill">Objectivité</span>
+      </div>
+
+      <div class="question-words">
+        <span>Quand ?</span><span>Où ?</span><span>Qui ?</span>
+      </div>
+
+      <article class="example example-one" lang="fr">
+        Le <mark class="highlight date">1er novembre 1954</mark>, à <mark class="highlight place">Alger</mark>, les <mark class="highlight people">moudjahidines</mark> déclenchent la Révolution…
+      </article>
+
+      <div class="answers" aria-label="Réponses">
+        <div class="answer date-answer"><b>Quand :</b><span>1er novembre 1954</span></div>
+        <div class="answer place-answer"><b>Où :</b><span>Alger</span></div>
+        <div class="answer people-answer"><b>Qui :</b><span>moudjahidines</span></div>
+      </div>
+
+      <div class="actions-one">
+        <span class="understand" lang="ar" dir="rtl">بلا ما تفهم</span>
+        <button class="copy" type="button" aria-label="Copier le résumé">
+          <span lang="ar" dir="rtl">كوبي كولي</span><span class="copy-icon" aria-hidden="true">▢</span>
+        </button>
+      </div>
+
+      <article class="example example-two" lang="fr">
+        <span class="marked">Je</span> me souviens… <span class="marked">Nous</span> étions jeunes et la répression était <span class="marked">terrible</span>…
+      </article>
+      <div class="verdict" lang="ar" dir="rtl"><span>ماكانش</span><b>Historien objectif</b><i>←</i></div>
+
+      <button class="replay" id="replay" type="button" aria-label="Rejouer l’animation">↻</button>
+      <div class="accent" aria-hidden="true"></div>
+      <div class="toast" role="status">تم النسخ ✓</div>
+    </section>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
