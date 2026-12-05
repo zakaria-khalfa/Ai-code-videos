@@ -11,7 +11,7 @@ from multiprocessing import Pool
 
 from . import scenes3d as scenes
 from .core import Canvas, clamp
-from .look import PAL, apply_grain, background, draw_captions, kicker
+from .look import PAL, apply_grain, background, draw_captions, grade, kicker
 from .timeline import Ctx, Timeline
 
 SCENES = {
@@ -66,7 +66,8 @@ def draw_frame(tl: Timeline, T: float, idx: int = 0):
                       max_w=cap_style.get("max_w", 880), alpha=clamp(a))
 
     img = c.down()
-    img = apply_grain(img, idx)
+    img = grade(img)          # layer 4: one curve over mesh + type + callouts
+    img = apply_grain(img, idx)  # layer 5: fixed grain plate (vignette is in the plate)
     if fade < 1.0:
         from PIL import ImageEnhance
         img = ImageEnhance.Brightness(img).enhance(0.02 + 0.98 * fade)
@@ -117,6 +118,27 @@ def render(episode: str, outdir: str, workers: int = 2, start: float = 0.0,
 def ffmpeg() -> str:
     import imageio_ffmpeg
     return imageio_ffmpeg.get_ffmpeg_exe()
+
+
+def mux_subs(mp4: str, srt: str) -> str:
+    """Add the SRT as a language-tagged subtitle track, streams copied.
+
+    ffmpeg-skill's reels audit warns when a delivery carries no tagged subtitle
+    track; the reel ships its own captions rather than only a side-car file.
+    """
+    if not (os.path.exists(mp4) and os.path.exists(srt)):
+        return mp4
+    tmp = mp4.replace(".mp4", ".sub.mp4")
+    cmd = [ffmpeg(), "-y", "-i", mp4, "-i", srt, "-map", "0", "-map", "1",
+           "-c", "copy", "-c:s", "mov_text",
+           "-metadata:s:s:0", "language=eng",
+           "-metadata:s:s:0", "title=English",
+           "-movflags", "+faststart", tmp]
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    if r.returncode != 0:
+        raise RuntimeError(r.stderr[-2000:])
+    os.replace(tmp, mp4)
+    return mp4
 
 
 def encode(frames: str, audio: str | None, out: str, fps: int = 30,

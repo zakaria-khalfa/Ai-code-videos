@@ -1,6 +1,6 @@
 # How a train actually works — episode notes
 
-Vertical short, 1080×1920, 30 fps, 61.5 s. Everything here is code: the train is a
+Vertical short, 1080×1920, 30 fps, 61.6 s. Everything here is code: the train is a
 3D scene graph (`engine/models.py`) that is both rendered by a software rasteriser
 (`engine/raster.py`) and exported as `models/train.glb`; the voice is ten narration
 takes in `audio/`; the effects are synthesised in `engine/audio.py`.
@@ -16,6 +16,28 @@ takes in `audio/`; the effects are synthesised in `engine/audio.py`.
 | s05 | Coned tread, curve | "The treads are cone-shaped. On a curve, the outer wheel rides a bigger circle and steers the axle round. The flange isn't steering. It's the seatbelt." | The elegant part; the closing line of the beat kills the popular myth that the flange steers. |
 | s06 | Air brake | "Brakes run the opposite way. Air pressure holds them off, and losing that pressure clamps every wheel." | Fail-safe, in one idea. |
 | s07 | Dusk, the whole train | "Steel, current and air, agreeing on one speed. That's how one engine moves a hundred wagons." | Payoff line. |
+
+## Shot grammar
+
+Each shot has a named move rather than a generic dolly, and the seven moves are
+chosen so no two shots end the same way (`video-motion-craft` shot vocabulary,
+`video-shotcraft` camera cards). The spine is one path of force — engine → shaft
+→ generator → cable → motor → axle → rail — and every shot is a step along it.
+
+| # | Move | What it does | Ends on |
+|---|------|--------------|---------|
+| s01 | Establishing wide → hard cut to a low three-quarter close | states the promise over the whole machine, then cuts to the running gear on the word "never" | a hard cut, no zoom |
+| s02 | High three-quarter push **with the hood dissolved** | x-ray reveal: the shell dithers away and the engine/generator pair is left in the frame | a settle |
+| s03 | Lateral track along the bogie, then a cut down to the axle | "graze-face tour" of the running gear: the camera travels with the machine and pins label the parts as they pass | a stop and a pin |
+| s04 | Two-stage push-in on the wheel/rail contact | the camera closes on the contact patch, then closes again as the inset opens | a hold |
+| s05 | Lateral follow on the tread | the axle shifts across the gauge under the camera, which is the taper doing the steering | a settle |
+| s06 | Locked close on the shoe, then the air goes | stillness, because the beat is a release, not a move | a hard stop |
+| s07 | Pull-back reveal | the widest frame in the film, held for the payoff line | a slow settle |
+
+`stage.dolly(..., settle=0.86)` is what makes the right-hand column true: the
+camera finishes its travel in the first 86 % of a shot and then holds, so a
+label can be read and the cut lands on a still frame. Without it every shot ends
+in an asymptote and the only thing in the film that ever rests is the cut.
 
 ## Facts, and where they come from
 
@@ -67,8 +89,18 @@ No music. Narration plus synthesised effects, all under the voice:
 - air hiss when the brake pipe vents, a thump when the shoes land,
 - a blip on the two diagram reveals.
 
-The mix is mastered to −14 LUFS integrated, −1 dBTP, and the finished file is
-measured again (`videos/how-a-train-works.checks.json`).
+Sound design is two buses, not one: the voice owns the room. The beds and the
+effects are side-chained to the narration (30 ms attack, 380 ms release, ducked
+to 0.22 × under a line), and a gentle downward expander pulls the gaps 36 dB
+down so the mix breathes between sentences instead of running a wall of rumble
+under every word.
+
+The mix is mastered in three measured passes — loudnorm, then a 2.5:1 compressor
+to control the crest, then makeup gain with a 15 kHz lowpass and a −4.4 dBFS
+limiter. That last ceiling exists because the previous cut measured **+3.5 dBTP**
+on the encoded file with 639 clipped samples: sample peaks at 0 dBFS are not a
+delivery, they are distortion on a phone speaker. The new master measures
+−14.5 LUFS / −1.4 dBTP / 0 clipped samples, on the encoded file, not on the mix.
 
 ## The cut, and why it changed
 
@@ -95,7 +127,7 @@ the opening against the Instagram reel rules:
 - **Muted viewers get the whole story.** Every spoken line is also a caption,
   except in the hook, where the big cards are the captions.
 
-61.5 s is longer than the 15–45 s the reel rules prefer. That is deliberate: this
+61.6 s is longer than the 15–45 s the reel rules prefer. That is deliberate: this
 is an explainer with five mechanisms to land, and the retention structure (a
 promise in the first second, a frame change every beat, the payoff line echoing
 the hook) is what the rules are for. The next episode should be built to 40 s.

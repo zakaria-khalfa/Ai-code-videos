@@ -1,0 +1,41 @@
+{
+  "platform": "youtube_shorts",
+  "title": "How 100 wagons move on one engine",
+  "title_chars": 33,
+  "lint": {
+    "tool": "skills/youtube-agent-skill/skills/yt-package/title.py",
+    "score": 100,
+    "notes": [
+      "concrete figure: 100",
+      "thumbnail and title carry different words",
+      "inside the 40-character mobile cut"
+    ]
+  },
+  "thumbnail": {
+    "file": "videos/how-a-train-works-cover.jpg",
+    "words": "WHEELS DON'T PULL",
+    "brief": "The wheelset from the hook, three-quarter low, the two front wheels filling the lower half; three words across the upper third in white and amber, an amber rule under them. No title words repeated, no faces, no arrows."
+  },
+  "description": "One diesel engine, a hundred wagons, and the engine never touches a wheel. A diesel-electric locomotive is a power station on wheels: the engine only spins a generator, cables carry the current down to a traction motor beside every axle, and the motor turns the wheels through a gear. The rest is steel on steel — a contact patch smaller than a coin carrying six tonnes — and air, because the brakes are held off by pressure and clamp on when it is lost.\n\nEvery frame of this is drawn by code: the locomotive is modelled in millimetres in Python, exported as glTF, and rendered by a software rasteriser. No footage, no stock, no music.\n\nSources: Wikipedia (diesel-electric locomotive, railway air brake), Rail Engineer (why rail is so efficient), Railway News (wheelset geometry).",
+  "tags": [
+    "railways",
+    "diesel locomotive",
+    "how trains work",
+    "traction motor",
+    "steel wheel",
+    "engineering",
+    "how it works",
+    "freight train"
+  ],
+  "hashtags": [
+    "#railways",
+    "#engineering",
+    "#howitworks",
+    "#diesellocomotive",
+    "#steel"
+  ],
+  "pinned_comment": "The part that surprises people: the flange is not what steers a train. The tread is a cone, and the cone steers.",
+  "chapters": null,
+  "duration_s": 61.59,
+  "aspect": "9:16"
+}

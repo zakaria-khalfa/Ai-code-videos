@@ -1,0 +1,163 @@
+#!/usr/bin/env python3
+"""A small `ffprobe` stand-in, because this sandbox ships only the ffmpeg binary.
+
+It parses the `-i` banner that ffmpeg prints and answers the probe queries the
+skill scripts make: `-show_streams -show_format` in json, csv or default
+output, with `-select_streams v:0|a:0` and `-show_entries` filtering.
+
+    ffprobe -v error -show_streams -show_format -of json in.mp4
+    ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 in.mp4
+    ffprobe -v error -show_entries format=duration -of csv=p=0 in.mp4
+
+Local only: it runs the bundled binary, and never touches the network.
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+
+FF = os.environ.get("FFMPEG_BIN") or (
+    "/home/user/Ai-code-videos/.venv/lib/python3.11/site-packages/"
+    "imageio_ffmpeg/binaries/ffmpeg-linux-x86_64-v9.0.2")
+
+
+def banner(path):
+    r = subprocess.run([FF, "-hide_banner", "-i", path],
+                       capture_output=True, text=True)
+    return r.stderr
+
+
+def parse(path):
+    b = banner(path)
+    fmt = {"filename": path, "format_name": "mov,mp4", "nb_streams": 0}
+    m = re.search(r"Duration: (\d+):(\d+):([\d.]+)", b)
+    dur = 0.0
+    if m:
+        dur = int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3))
+        fmt["duration"] = "%.6f" % dur
+    m = re.search(r"bitrate: (\d+) kb/s", b)
+    if m:
+        fmt["bit_rate"] = str(int(m.group(1)) * 1000)
+    if os.path.exists(path):
+        fmt["size"] = str(os.path.getsize(path))
+    i = re.search(r"Input #0, ([^,]+)", b)
+    if i:
+        fmt["format_name"] = i.group(1).strip()
+
+    streams = []
+    for line in b.splitlines():
+        s = re.search(r"Stream #\d+:(\d+).*?: (Video|Audio|Subtitle): (\w+)", line)
+        if not s:
+            continue
+        idx, kind, codec = int(s.group(1)), s.group(2), s.group(3)
+        st = {"index": idx, "codec_type": kind.lower(), "codec_name": codec,
+              "codec_tag_string": "0x0", "disposition": {"default": 0},
+              "tags": {}}
+        lang = re.search(r"Stream #\d+:\d+\[[^]]*\]\(([a-zA-Z]{3})\)", line)
+        if lang:
+            st["tags"]["language"] = lang.group(1)
+        if kind == "Video":
+            v = re.search(r"(\d{2,5})x(\d{2,5})", line)
+            if v:
+                st["width"], st["height"] = int(v.group(1)), int(v.group(2))
+            f = re.search(r"([\d.]+) fps", line)
+            if f:
+                num = int(round(float(f.group(1))))
+                st["avg_frame_rate"] = "%d/1" % num
+                st["r_frame_rate"] = "%d/1" % num
+            p = re.search(r"Video: \w+ \([^)]*\) \(?([\w0-9]+)?", line)
+            px = re.search(r", (yuv[\w0-9]+|rgb[\w0-9]*|gray)", line)
+            if px:
+                st["pix_fmt"] = px.group(1)
+            kbps = re.findall(r"(\d+) kb/s", line)
+            if kbps:
+                st["bit_rate"] = str(int(kbps[-1]) * 1000)
+        else:
+            hz = re.search(r"(\d+) Hz", line)
+            if hz:
+                st["sample_rate"] = hz.group(1)
+            ch = "stereo" if "stereo" in line else ("mono" if "mono" in line else "stereo")
+            st["channel_layout"] = ch
+            st["channels"] = 2 if ch == "stereo" else 1
+            kbps = re.findall(r"(\d+) kb/s", line)
+            if kbps:
+                st["bit_rate"] = str(int(kbps[-1]) * 1000)
+        if dur:
+            st["duration"] = "%.6f" % dur
+        streams.append(st)
+    # metadata lines (language : eng, title : English) belong to the stream above
+    cur = None
+    for line in b.splitlines():
+        if re.search(r"Stream #\d+:\d+", line):
+            cur = streams[-1] if streams else None
+            continue
+        m = re.match(r"\s{4}(\w+)\s+:\s*(.+)$", line)
+        if cur is not None and m and m.group(1) in ("language", "title", "handler_name"):
+            cur.setdefault("tags", {})[m.group(1)] = m.group(2).strip()
+    fmt["nb_streams"] = len(streams)
+    return streams, fmt
+
+
+def main(argv):
+    if not argv:
+        return 2
+    path = argv[-1]
+    joined = " ".join(argv)
+    streams, fmt = parse(path)
+
+    want = None
+    m = re.search(r"-show_entries\s+(\S+)", joined)
+    if m:
+        want = m.group(1)
+    sel = None
+    m = re.search(r"-select_streams\s+(\S+)", joined)
+    if m:
+        sel = m.group(1)
+    as_json = "-of json" in joined or "-print_format json" in joined
+    as_csv = "-of csv" in joined or "-print_format csv" in joined
+
+    if sel:
+        kind = {"v": "video", "a": "audio", "s": "subtitle"}.get(sel[0])
+        streams = [s for s in streams if s["codec_type"] == kind]
+
+    def fields(obj, spec):
+        keys = [k.strip() for k in spec.split(",") if k.strip()]
+        return {k: obj.get(k, "N/A") for k in keys}
+
+    if want and as_csv:
+        parts = []
+        for sec in want.split(":"):
+            name, _, spec = sec.partition("=")
+            name = name.split("?")[0]
+            rows = streams if name == "stream" else [fmt]
+            for r in rows:
+                d = fields(r, spec)
+                parts.extend(str(v) for v in d.values())
+        print(",".join(parts) if len(parts) > 1 else (parts[0] if parts else ""))
+        return 0
+
+    out = {"programs": [], "stream_groups": []}
+    if want:
+        for sec in want.split(":"):
+            name, _, spec = sec.partition("=")
+            name = name.split("?")[0]
+            if name == "stream":
+                out["streams"] = [fields(s, spec) for s in streams]
+            elif name == "format":
+                out["format"] = fields(fmt, spec)
+    else:
+        if "-show_streams" in joined or as_json:
+            out["streams"] = streams
+        if "-show_format" in joined or as_json:
+            out["format"] = fmt
+    if as_json:
+        print(json.dumps(out))
+    else:
+        for s in out.get("streams", []):
+            print("\n".join("%s=%s" % (k, v) for k, v in s.items()) + "\n")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

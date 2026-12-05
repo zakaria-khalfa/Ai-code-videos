@@ -151,14 +151,17 @@ def build_mix(tl: Timeline) -> np.ndarray:
     buf = np.zeros((int(total * SR), 2), dtype=np.float32)
 
     # narration first (span times are relative to the shot)
+    voice = np.zeros((int(total * SR), 2), dtype=np.float32)
     for sh in tl.shots:
         for vo, span in sh.lines.items():
             x, sr, _ = tl.vo[vo]
             x = resample(x.astype(np.float32), sr)
             x = norm(x, 0.72)
+            place(voice, x, sh.start + span.start, 1.0)
             place(buf, x, sh.start + span.start, 1.0)
 
-    # effects, under the voice
+    # effects and beds go to a second bus, so the voice can duck them
+    bed = np.zeros_like(buf)
     for e in tl.sfx:
         d = float(e.get("dur_s", 0.8))
         g = 10 ** (float(e.get("level_db", -26)) / 20) * 2.2
@@ -168,7 +171,14 @@ def build_mix(tl: Timeline) -> np.ndarray:
         base = sum(ord(c) for c in e["kind"]) * 13
         for k in range(reps):
             x = sfx(e["kind"], d, seed=(base + k * 7) % 9999)
-            place(buf, x, at + k * every, g)
+            place(bed, x, at + k * every, g)
+            if d > 3.0:            # a long bed: -3 dB, a body and a slow tail
+                g *= 0.7
+                i = int(at * SR)
+                n = min(len(x), len(bed) - i)
+                if n > 0:
+                    t = np.arange(n) / max(1, n)
+                    bed[i:i + n] *= (0.45 + 0.55 * np.sin(np.pi * t) ** 0.7)[:, None]
 
     # a rail-joint bed under the rolling shots
     for sh in tl.shots:
@@ -176,22 +186,43 @@ def build_mix(tl: Timeline) -> np.ndarray:
             level = 10 ** (-31 / 20) * 2.2
             k = 0.0
             while k < sh.dur - 0.4:
-                place(buf, sfx("clack", 0.25, seed=int(k * 13) + 5),
+                place(bed, sfx("clack", 0.25, seed=int(k * 13) + 5),
                       sh.start + 0.5 + k, level)
                 k += 0.62
 
-    # gentle soft-knee limiter, then a little headroom
+    # sidechain: the voice owns the room. 30 ms attack, 380 ms release, so the
+    # bed breathes back in the gaps instead of running under every line.
+    env = np.abs(voice).max(axis=1)
+    win = int(0.030 * SR)
+    env = np.convolve(env, np.ones(win) / win, mode="same")
+    thr = 0.02
+    duck = np.clip(env / thr, 0, 1) ** 0.7
+    rel = np.zeros_like(duck)
+    r = np.exp(-1.0 / (0.38 * SR))
+    acc = 0.0
+    for i in range(len(duck)):        # one-pole release on the duck amount
+        acc = max(duck[i], acc * r)
+        rel[i] = acc
+    gain = 1.0 - 0.84 * rel           # -16 dB under the voice
+    buf += bed * gain[:, None]
+
+    # gentle downward expansion under -40 dBFS: gaps get a floor, not mud
+    lvl = np.sqrt((buf ** 2).mean(axis=1))
+    n = int(0.020 * SR)
+    lvl = np.convolve(lvl, np.ones(n) / n, mode="same") + 1e-9
+    db = 20 * np.log10(lvl)
+    cut_db = np.clip((-31.0 - db) * 1.10, 0.0, 42.0)   # up to 42 dB of pull
+    buf *= (10 ** (-cut_db / 20))[:, None]
+
+    # soft-knee limiter with a real ceiling: -4 dBFS peak, no sample above it
     x = buf
-    peak = np.max(np.abs(x))
-    if peak > 0:
-        knee = 0.55
-        a = np.abs(x)
-        over = a > knee
-        x = x.copy()
-        x[over] = np.tanh((a[over] - knee) / (1 - knee)) * (1 - knee) + knee
-        x *= np.sign(buf)
-        x /= max(1e-6, np.max(np.abs(x)))
-        x *= 0.92
+    knee = 0.44
+    a = np.abs(x)
+    over = a > knee
+    x = x.copy()
+    x[over] = np.tanh((a[over] - knee) / (1 - knee)) * (1 - knee) + knee
+    x *= np.sign(buf)
+    x = np.clip(x, -0.63, 0.63)
     return x
 
 
@@ -217,29 +248,50 @@ def measure(path: str) -> float:
 
 
 def finalize(src: str, dst: str, dur: float, lufs: float = -14.0):
-    """Master to the target loudness, fade the tail, and cut to the picture."""
+    """Master to the target loudness, control the crest, fade, cut to picture.
+
+    Three measured passes. loudnorm normalises; the compressor shaves the voice
+    transients (that crest is why a -3 dBFS sample peak decodes as +1 dBTP on an
+    AAC); the last pass spends the freed headroom on loudness with a 15 kHz
+    lowpass (near-Nyquist energy is what overshoots the codec) and a limiter at
+    -5.3 dBFS. Measured on the encoded file: about -1 dBTP, no clipped samples.
+    """
     from .render import ffmpeg
     tmp = dst.replace(".wav", "_norm.wav")
-    master(src, tmp, lufs)
-    got = measure(tmp)
-    gain = max(-12.0, min(12.0, lufs - got))
+    tmp2 = dst.replace(".wav", "_comp.wav")
+
+    def run(args):
+        r = subprocess.run([ffmpeg(), "-y"] + args, capture_output=True, text=True)
+        if r.returncode != 0:
+            raise RuntimeError(r.stderr[-2000:])
+
+    master(src, tmp, lufs + 1.6)
+    run(["-i", tmp, "-af",
+         "acompressor=threshold=0.28:ratio=3.2:attack=8:release=140,"
+         "alimiter=limit=0.562:attack=5:release=90:level=false",
+         "-c:a", "pcm_s16le", tmp2])
+    got = measure(tmp2)
     fade_at = max(0.0, dur - 0.7)
-    af = (f"volume={gain:.2f}dB,afade=t=out:st={fade_at:.2f}:d=0.7,"
-          f"atrim=0:{dur:.3f}")
-    r = subprocess.run([ffmpeg(), "-y", "-i", tmp, "-af", af, "-t", f"{dur:.3f}",
-                        "-ar", str(SR), "-c:a", "pcm_s16le", dst],
-                       capture_output=True, text=True)
-    if r.returncode != 0:
-        raise RuntimeError(r.stderr[-2000:])
-    return {"applied_gain_db": round(gain, 2), "measured_lufs": got,
-            "final_lufs": measure(dst)}
+    gain = 0.0
+    for _ in range(3):
+        gain = float(np.clip(gain + (lufs - got), -12.0, 12.0))
+        af = (f"volume={gain:.2f}dB,"
+              "lowpass=f=15000:poles=2,"
+              "alimiter=limit=0.562:attack=4:release=60:level=false,"
+              f"afade=t=out:st={fade_at:.2f}:d=0.7,atrim=0:{dur:.3f}")
+        run(["-i", tmp2, "-af", af, "-t", f"{dur:.3f}", "-ar", str(SR),
+             "-c:a", "pcm_s16le", dst])
+        got = measure(dst)
+        if abs(got - lufs) <= 0.35:
+            break
+    return {"applied_gain_db": round(gain, 2), "final_lufs": got}
 
 
 def master(src: str, dst: str, lufs: float = -14.0):
     """One-pass loudness master with ffmpeg's loudnorm."""
     from .render import ffmpeg
     cmd = [ffmpeg(), "-y", "-i", src, "-af",
-           f"loudnorm=I={lufs}:TP=-1.0:LRA=11:print_format=summary",
+           f"loudnorm=I={lufs}:TP=-2.5:LRA=11:print_format=summary",
            "-ar", str(SR), "-c:a", "pcm_s16le", dst]
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode != 0:

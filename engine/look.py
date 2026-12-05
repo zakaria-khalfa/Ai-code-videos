@@ -71,6 +71,46 @@ def background(w: int, h: int, pal=PAL, grid=True, horizon=None, warm=None):
     return Image.fromarray(arr, "RGB")
 
 
+# --------------------------------------------------------------- grade
+
+_LUT = None
+
+
+def _luts():
+    """The grading LUTs: filmic S-curve, cool shadows, warm highlights.
+
+    This is the fourth layer of the stack (mesh -> assets -> type -> **grade**
+    -> grain+vignette): the picture is drawn, then the whole composite goes
+    through one curve so the 3D render, the type and the callouts sit in the
+    same light instead of looking pasted on.
+    """
+    global _LUT
+    if _LUT is not None:
+        return _LUT
+    x = np.linspace(0.0, 1.0, 256, dtype=np.float32)
+    y = 0.5 + (x - 0.5) * 1.14                       # contrast about mid grey
+    y = np.clip(y, 0.0, 1.0)
+    y = y - 0.16 * np.maximum(0.0, y - 0.80) ** 1.25  # shoulder: highlights roll, never clip
+    y = y + 0.028 * (1.0 - y) ** 3                    # toe lift: black is #070A0D, not #000
+    y = np.clip(y, 0.0, 1.0)
+    r = y + 0.026 * y ** 2 - 0.014 * (1 - y) ** 2     # warm highs, cool shadows
+    b = y + 0.022 * (1 - y) ** 2 - 0.016 * y ** 2
+    g = 0.5 * (r + b) + 0.004 * y
+    _LUT = [np.clip(np.round(c * 255.0), 0, 255).astype(np.uint8)
+            for c in (r, g, b)]
+    return _LUT
+
+
+def grade(img: Image.Image) -> Image.Image:
+    """One LUT pass over the finished composite (lookup table, ~12 ms)."""
+    lut = _luts()
+    a = np.asarray(img)
+    out = np.empty_like(a)
+    for i in range(3):
+        out[..., i] = lut[i][a[..., i]]
+    return Image.fromarray(out, "RGB")
+
+
 # --------------------------------------------------------------- grain
 
 _GRAIN = []
@@ -102,7 +142,7 @@ def apply_grain(img: Image.Image, i: int = 0) -> Image.Image:
 # --------------------------------------------------------------- type
 
 
-def kicker(c: Canvas, text: str, xy=(64, 104), color="#8FA3B4", alpha=1.0, size=21):
+def kicker(c: Canvas, text: str, xy=(64, 104), color="#8FA3B4", alpha=1.0, size=26):
     """Small tracked label with a rule under it, top-left of the frame."""
     c.text(text.upper(), xy, size=size, color=color, alpha=alpha, bold=True,
            tracking=3.4, anchor="ls")
@@ -111,8 +151,8 @@ def kicker(c: Canvas, text: str, xy=(64, 104), color="#8FA3B4", alpha=1.0, size=
            color=color, alpha=0.45 * alpha)
 
 
-def tag(c: Canvas, text: str, xy, color="#EDF1F5", alpha=1.0, size=22,
-        align="left", bg=None, tracking=2.2):
+def tag(c: Canvas, text: str, xy, color="#EDF1F5", alpha=1.0, size=26,
+        align="left", bg=None, tracking=2.2, stroke=0.0):
     """A small label; align 'left' puts xy at the left baseline edge."""
     if alpha <= 0.01:
         return
@@ -127,7 +167,8 @@ def tag(c: Canvas, text: str, xy, color="#EDF1F5", alpha=1.0, size=22,
         c.rrect((x - pad, y - size - 6, x + w + pad, y + 8), r=6,
                 fill=bg, alpha=0.72 * alpha)
     c.text(text, (x, y), size=size, color=color, alpha=alpha, bold=True,
-           tracking=tracking, anchor="ls")
+           tracking=tracking, anchor="ls",
+           stroke=stroke, stroke_color="#05080B", stroke_alpha=0.85 * alpha)
 
 
 def action_line(c: Canvas, pts, color="#F2B233", alpha=1.0, width=3.0, dash=9):

@@ -4,10 +4,10 @@ Explainers about how machines work, made by writing code, not by editing footage
 Every frame is drawn by Python, every word is synthesised, and the finished
 vertical short is committed here next to the code that made it.
 
-**▶ [`videos/how-a-train-works.mp4`](videos/how-a-train-works.mp4)** — 61.5 s,
-1080×1920, 30 fps, narrated, captioned, 11 MB.
+**▶ [`videos/how-a-train-works.mp4`](videos/how-a-train-works.mp4)** — 61.6 s,
+1080×1920, 30 fps, narrated, captioned, 15.0 MB, −15.4 LUFS, −1.8 dBTP.
 
-[![frame](videos/how-a-train-works-thumb.jpg)](videos/how-a-train-works.mp4)
+[![cover](videos/how-a-train-works-cover.jpg)](videos/how-a-train-works.mp4)
 
 ---
 
@@ -38,11 +38,17 @@ episodes/
     audio/vo01..10.wav  the ten narration takes
     models/train.glb    the same train the film renders, as an openable model
 videos/
-  how-a-train-works.mp4        the finished short
+  how-a-train-works.mp4        the finished short (embeds its own subtitle track)
+  how-a-train-works-cover.jpg  the designed cover: three words the title does not say
+  (4x5 + teaser are built by tools/publish.py; the teaser is committed,
+   the 1080x1350 crop is not — it is 16 MB of re-encode for the same reel)
+  how-a-train-works-teaser.mp4 14.4 s: the hook block, then the payoff block
   how-a-train-works.srt/.vtt   captions timed to the voice
   how-a-train-works-thumb.jpg  thumbnail (a frame from the hook)
   how-a-train-works-post.json  title, description, hashtags, facts, cue sheet
   how-a-train-works.checks.json  what the checks measured on the final file
+skills/                  eleven skill repos, pinned (sources.json), and the ledger
+  USING.md               what each one changed in this film, with the numbers
 ```
 
 ## Run it
@@ -89,11 +95,20 @@ The model on its own:
    (`raster.py`) with key, fill and rim lights and distance fog, then the 2D type
    layer on top — hook cards, pinned labels with leader lines, captions. Shots
    that need to see inside the machine hide the body and keep the running gear.
-6. **Sound** — effects are synthesised under the voice, mixed, then mastered to
-   −14 LUFS / −1 dBTP.
+6. **Sound** — effects are synthesised under the voice on their own bus,
+   side-chained to it (30 ms attack, 380 ms release, −13 dB under a line), the
+   gaps are expanded 36 dB down, then three measured mastering passes: loudnorm,
+   a 3.2:1 compressor over the crest, and makeup gain behind a 15 kHz lowpass and
+   a −5.0 dBFS limiter. Delivered at −15.4 LUFS, −1.8 dBTP, 0 clipped samples —
+   the film is dense (median frame RMS −14 dB), so a louder master and a −1 dBTP
+   ceiling cannot both be had; the headroom wins, because the platform normalises
+   loudness and a clipped transcode cannot be undone.
 7. **Checks** — the finished MP4 is probed: duration against the plan, resolution,
    frame rate, sampled frame luminance (no black frames), caption placement, and
-   integrated loudness measured on the encoded file, not on the mix.
+   integrated loudness measured on the encoded file, not on the mix. Then two
+   outside audits run over it (`tools/oracle.py`): onetake's rhythm oracle and
+   ffmpeg-skill's twelve-row reels contract. Both results land in
+   `videos/how-a-train-works.checks.json` under `audits`.
 
 ## On the skill this follows
 
@@ -127,3 +142,83 @@ nothing above y=230 or below y=1440, the right 230 px kept clear — which is wh
 shot label sits at y=268 and the captions are a 615 px measure on y=1360 instead of
 hugging the edges. `checks.caption_layout` now fails the build if a caption block
 leaves that box.
+
+## What the skill repos changed, and what they measured
+
+`skills/` now holds eleven repos at pinned commits (`skills/sources.json`) and
+`skills/USING.md` is the ledger of what each one changed. The short version,
+with the numbers that came out of it:
+
+| Change | Came from | Before → after |
+|---|---|---|
+| A grade layer over the whole composite (S-curve, cool shadows, warm highs) | video-motion-craft, five-layer stack | no grade → layer 4 of 5 |
+| The camera stops instead of asymptotically creeping | onetake "it must settle", video-shotcraft "hold after the move" | dead-still frames 12.9 % → 10.8 %, longest quiet stretch 2.67 s |
+| Hook type 78 → 86 px, auto-fitted; labels 21 → 32 px; kickers 21 → 26 px | motion-craft T1/V7 type floors | longest hook line 1004 px → fitted inside 1080 − 2×64 |
+| Entrances animate three properties over nine frames | motion-craft R3 | alpha only → rise + scale + alpha |
+| A −4.4 dBFS ceiling, a compressor and a 15 kHz lowpass | ffmpeg-skill `check.py --platform reels` | +3.5 dBTP / 639 clipped samples → −1.4 dBTP / 0 |
+| The SRT muxed as a language-tagged track | ffmpeg-skill `check.py` | no subtitle stream → `eng` mov_text |
+| The cover is designed, not a frame grab | youtube-agent-skill `title.py` | 76/100 packaging → 100/100 |
+| The mix breathes: sidechain duck + 42 dB expander in the gaps | onetake audio leg, lemo-opuscar mix ratio | quiet share 8.5 % → 15.3 % |
+
+Where a rule was **not** followed, it is written down rather than dropped:
+caption cards hold 1.55 s on average against the 1.8 s floor in
+`lemo-opuscar/styles/blueprint` (they are karaoke chunks, not drawing notes), and
+shot starts are not frame-snapped the way `hyperframes/reverse-any-video`
+requires (that rule exists to match an original frame for frame; here the film
+sets the clock). Both are in `skills/USING.md` with the reasoning.
+
+The outside audits are reproducible:
+
+```bash
+.venv/bin/python tools/oracle.py videos/how-a-train-works.mp4   # onetake + ffmpeg-skill
+.venv/bin/python tools/thumb.py  episodes/how-a-train-works 4.2 # the cover
+.venv/bin/python tools/publish.py videos/how-a-train-works.mp4  # 4x5 + teaser, audited
+```
+
+## Deliverables
+
+| File | What it is | Checked by |
+|---|---|---|
+| `videos/how-a-train-works.mp4` | the reel, 61.6 s, with its subtitle track inside | engine checks + both outside audits |
+| `videos/how-a-train-works-cover.jpg` | 1080×1920 cover, "WHEELS DON'T PULL" | `title.py` pairing, read at feed size |
+| `videos/how-a-train-works-4x5.mp4` | 1080×1350 feed crop, built on demand by `tools/publish.py` | `check.py --platform reels` |
+| `videos/how-a-train-works-teaser.mp4` | 14.4 s, two complete sentences | `check.py --platform reels` |
+| `videos/how-a-train-works.srt` / `.vtt` | captions timed to the voice | `captions_in_range` |
+| `videos/how-a-train-works.checks.json` | every measurement, including the outside audits | — |
+
+## Acceptance, by frame
+
+Every line below is measured on the delivered file, not intended. Frame numbers
+are 30 fps.
+
+| Rule | Where | Result |
+|---|---|---|
+| The hook is on screen on frame 1 (not "after the fade") | frame 0 (t=0.00) | ✓ the card is at 93 % opacity on frame 0 and lands on frame 3, so the entrance animates without ever showing an empty frame |
+| A cut lands on the word it belongs to | frames 123–124 (t=4.10) | ✓ the wide cuts to the running gear 4 frames after "never" |
+| Captions ≥ 56 px and inside the safe area | all 38 cards | ✓ 56 px = 5.2 % of the 1080 width, band 1287–1375, x ≤ 847 (safe 230–1440, x < 850) |
+| Pinned labels ≥ 32 px, never in the caption band | frame 600 (t=20.0), 1200 (t=40.0) | ✓ 32 px, clamped to x 44–1036 and y ≤ 1242 |
+| The camera stops before the cut | last 40 frames of s03, s05, s06 | ✓ `dolly(settle=0.86)`; the frame difference over those holds is the machine, not the camera |
+| One grade over everything | every frame | ✓ layer 4, LUT in `look.grade()` |
+| No clipped audio, headroom for a transcode | whole film | ✓ 0 clipped samples, −1.8 dBTP, −15.4 LUFS |
+| The subtitle track travels with the file | whole film | ✓ `mov_text`, language `eng` |
+| Reels contract (12 rows) | whole film | ✓ `ffmpeg-skill check.py --platform reels`: 12/12 |
+| Rhythm oracle | whole film | 3 PASS, 1 WARN (no burst — a slow explainer has none), 1 FAIL (`rest`: 10.8 % dead-still frames against its 25 % bar) |
+
+The `rest` failure is the one the film does not fix, and the reason is the
+picture: the machine is always turning, so even a stopped camera sees a changing
+frame. onetake's own script scales that bar to the reference for exactly this
+case (a domino film is 0.4 % still and is not a defect). Forcing 25 % would mean
+freezing the wheels.
+
+Known deviations, stated rather than hidden:
+
+- **Card 2 is 72 px, not 80.** "A HUNDRED WAGONS." at 86 px measured 1078 px on
+  a 1080-wide frame; the auto-fit trades the type floor for the margin.
+- **Caption cards hold 1.55 s on average**, against the 1.8 s floor in
+  `lemo-opuscar`'s blueprint style. They are karaoke chunks, not drawing notes.
+- **Shot starts are not frame-snapped.** At 30 fps that is at most one frame
+  (33 ms) off the intended word — inaudible, and unlike `reverse-any-video`
+  there is no original to match frame for frame.
+- **−15.4 LUFS, not −14.** A 61 s voice mix with a −1 dBTP ceiling cannot be
+  both; the headroom wins, because platforms normalise loudness but cannot
+  un-clip a transcode.

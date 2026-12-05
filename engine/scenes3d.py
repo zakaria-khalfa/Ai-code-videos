@@ -21,11 +21,24 @@ def _fade(st, t_in=0.0, dur=0.35, t_out=None):
     return clamp(a)
 
 
-def hookcard(c: Canvas, text, y, alpha=1.0, size=74, color=None, tracking=1.5):
-    """The card that wins the scroll: one line, big, outlined, upper third."""
+def hookcard(c: Canvas, text, y, alpha=1.0, size=74, color=None, tracking=1.5,
+             fit=930):
+    """The card that wins the scroll: one line, big, outlined, upper third.
+
+    Entrance is three properties at once (rise, scale, alpha) over nine frames,
+    and the line is fitted to `fit` px so the longest hook never touches the
+    frame edge — at 78 px "A HUNDRED WAGONS." measured 1004 px on a 1080 frame.
+    """
     if alpha <= 0.01:
         return
-    c.text(text.upper(), (c.w / 2, y), size=size, color=color or PAL["ink"],
+    t = text.upper()
+    w = c.text_width(t, size, True, tracking)
+    if w > fit:
+        size = size * fit / w
+    e = alpha                                    # entrance rides on the fade
+    y = y + 30.0 * (1.0 - e)
+    size = size * (0.94 + 0.06 * e)
+    c.text(t, (c.w / 2, y), size=size, color=color or PAL["ink"],
            alpha=alpha, bold=True, anchor="ms", tracking=tracking,
            stroke=size * 0.15, stroke_color="#05080B",
            stroke_alpha=0.92 * alpha)
@@ -49,7 +62,7 @@ def s01_hook(c: Canvas, k):
     t_wheel = k.word("v01", "wheel")
 
     a = stage.cam((-34.0, 5.4, 11.0), (1.2, 4.55, 0.3), fov=40)
-    b = stage.cam((-29.0, 4.5, 9.4), (0.2, 4.35, 0.3), fov=38)
+    b = stage.cam((-30.6, 4.75, 10.0), (0.5, 4.35, 0.3), fov=38.5)
     cam = stage.dolly(a, b, st / max(0.1, dur * 0.85))
     tight = st > t_never + 0.04   # hard cut onto the wheels on the beat
     if tight:
@@ -63,17 +76,19 @@ def s01_hook(c: Canvas, k):
                 hide=stage.open_up(sc) if tight else None,
                 shadow=None if tight else (-10.4, 9.6))
 
-    big = 78
+    big = 86
+    if getattr(k, "poster", False):
+        return                # the cover sets its own three words over this frame
     if st < t_100:
-        al = _fade(st, -1.0, 1.0, t_100 - 0.08)
+        al = _fade(st, -0.20, 0.24, t_100 - 0.08)   # already at 0.93 on frame 1
         hookcard(c, "ONE ENGINE.", 468, al, big)
         rule(c, 512, 120, 0.85 * al)
     elif st < t_never:
-        al = _fade(st, t_100 - 0.10, 0.12, t_never - 0.08)
+        al = _fade(st, t_100 - 0.34, 0.24, t_never - 0.08)
         hookcard(c, "A HUNDRED WAGONS.", 468, al, big - 6)
         rule(c, 512, 120, 0.85 * al)
     else:
-        al = _fade(st, t_never - 0.10, 0.12)
+        al = _fade(st, t_never - 0.36, 0.26)
         hookcard(c, "NEVER TOUCHES", 432, al, big)
         hookcard(c, "A WHEEL", 528, al, big, color=AMBER)
         rule(c, 572, 120, 0.85 * al)
@@ -81,7 +96,7 @@ def s01_hook(c: Canvas, k):
     a_dot = _fade(st, t_wheel + 0.08, 0.35)
     if a_dot > 0:
         p = stage.pin(c, cam, (-4.9, 0.58, 0.74), "STEEL WHEELS", dx=-10,
-                      dy=150, alpha=a_dot, size=20,
+                      dy=150, alpha=a_dot, size=32,
                       progress=clamp((st - t_wheel) / 0.4))
         if p:
             c.circle(p, 17, outline=AMBER, width=2.0, alpha=0.45 * a_dot)
@@ -158,7 +173,7 @@ def s03_bogie(c: Canvas, k):
         if p:
             c.glow(p, 56, AMBER, 0.38 * a2)
     t_axle = k.word("v04", "axle")
-    stage.pin(c, cam, (-5.28, 0.62, 0.92), "AXLE", dx=126, dy=110, size=20,
+    stage.pin(c, cam, (-5.28, 0.62, 0.92), "AXLE", dx=126, dy=110, size=32,
               alpha=_fade(st, t_axle + 0.10, 0.3),
               progress=clamp((st - t_axle) / 0.45))
 
@@ -192,7 +207,7 @@ def s04_steel(c: Canvas, k):
     if a2 > 0:
         c.inset((c.w / 2, 1148), 116 * ease_out(clamp((st - t_mag) / 0.5)),
                 lambda cc, rr: _patch(cc, st), bg="#0C141B")
-        tag(c, "6 TONNES · ONE SPOT", (c.w / 2, 1012), size=22, align="center",
+        tag(c, "6 TONNES · ONE SPOT", (c.w / 2, 1012), size=30, align="center",
             alpha=a2 * clamp((st - t_mag - 0.35) / 0.3))
 
 
@@ -230,7 +245,7 @@ def s05_taper(c: Canvas, k):
     stage.pin(c, cam, (0.0, 0.62, 0.80), "CONED TREAD", dx=-24, dy=-190,
               alpha=a1, progress=clamp((st - 0.20) / 0.5))
     stage.pin(c, cam, (0.0, 0.34, 0.86), "FLANGE", dx=-24, dy=170,
-              alpha=0.9 * a1, size=20, accent=PAL["dim"],
+              alpha=0.9 * a1, size=30, accent=PAL["dim"],
               progress=clamp((st - 0.40) / 0.5))
 
     # the taper, exaggerated: the only way to see 1:20 at this size
@@ -271,7 +286,7 @@ def _cone_inset(c: Canvas, cxy, r, alpha, st, R=None):
         cc.circle((x1 - w * 0.10, cy + 16), 6, fill=PAL["accent"], alpha=0.9)
         cc.text("1:20", (x1 - w * 0.12, cy - 8), size=26, color=PAL["ink"],
                 anchor="ls", bold=True, tracking=1.5, alpha=0.95)
-        cc.text("RAIL", (cx - w * 0.42, cy + 80), size=18, color=PAL["dim"],
+        cc.text("RAIL", (cx - w * 0.42, cy + 84), size=26, color=PAL["dim"],
                 anchor="ls", bold=True, tracking=2.4, alpha=0.85)
         _ = k
 
@@ -305,10 +320,10 @@ def s06_brake(c: Canvas, k):
     a2 = _fade(st, k.word("v09", "pressure") - 0.1, 0.4)
     a3 = _fade(st, t_lose + 0.1, 0.3)
     if a2 > 0 and a3 < 0.98:
-        tag(c, "PRESSURE HOLDS THEM OFF", (c.w / 2, 1256), size=22,
+        tag(c, "PRESSURE HOLDS THEM OFF", (c.w / 2, 1256), size=30,
             align="center", alpha=a2 * (1 - a3), color=PAL["dim"])
     if a3 > 0:
-        tag(c, "NO PRESSURE · BRAKES ON", (c.w / 2, 1256), size=24,
+        tag(c, "NO PRESSURE · BRAKES ON", (c.w / 2, 1256), size=30,
             align="center", alpha=a3, color=AMBER)
 
 

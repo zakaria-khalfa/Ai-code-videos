@@ -13,6 +13,10 @@ from .look import PAL, tag
 
 WORLDS: dict[str, Scene] = {}
 
+# the caption band's top edge (see style.caption.y in the episode spec): no
+# pinned label may sit inside it, or the label and the subtitle collide.
+CAP_BAND = 1250
+
 
 def hex_rgb(s: str):
     s = s.lstrip("#")
@@ -151,8 +155,14 @@ def cam(eye, target, fov=34.0) -> raster.Camera:
     return raster.Camera(eye=eye, target=target, fov=fov)
 
 
-def dolly(a: raster.Camera, b: raster.Camera, u: float) -> raster.Camera:
-    u = ease_io(clamp(u))
+def dolly(a: raster.Camera, b: raster.Camera, u: float, settle: float = 0.86) -> raster.Camera:
+    """Travel from a to b over the first `settle` of the shot, then hold.
+
+    The camera arrives before the shot does (onetake: a camera that chases must
+    also *stop*, or every shot ends in an asymptote and the cut is the only
+    thing that ever rests). The hold is what lets a pinned label be read.
+    """
+    u = ease_io(clamp(clamp(u) / max(1e-6, settle)))
     return raster.Camera(a.eye + (b.eye - a.eye) * u,
                          a.target + (b.target - a.target) * u,
                          fov=lerp(a.fov, b.fov, u))
@@ -177,7 +187,7 @@ def frame(c: Canvas, sc: Scene, cam: raster.Camera, st: float, speed=9.0,
 # ---------------------------------------------------------------- labels
 
 def pin(c: Canvas, cam: raster.Camera, point, text, dx=-190, dy=-84,
-        color="#EDF1F5", accent="#F2B233", alpha=1.0, size=21, progress=1.0,
+        color="#EDF1F5", accent="#F2B233", alpha=1.0, size=32, progress=1.0,
         dot=5.5):
     """A dot on a 3D point, a dashed leader, and a label at the end of it."""
     if alpha <= 0.01:
@@ -186,6 +196,15 @@ def pin(c: Canvas, cam: raster.Camera, point, text, dx=-190, dy=-84,
     if p is None:
         return None
     q = (p[0] + dx, p[1] + dy)
+    # keep the label inside the frame and out of the caption band
+    tw = c.text_width(text, size, True, 2.2)
+    x0, x1 = (q[0], q[0] + tw) if dx >= 0 else (q[0] - tw, q[0])
+    shift = 0.0
+    if x1 > c.w - 44:
+        shift = (c.w - 44) - x1
+    if x0 + shift < 44:
+        shift = 44 - x0
+    q = (q[0] + shift, min(q[1], CAP_BAND - 8))
     k = clamp(progress)
     end = (p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k)
     c.line([p, end], width=2.2, color=accent, alpha=0.85 * alpha, dash=8, gap=6)
@@ -193,5 +212,6 @@ def pin(c: Canvas, cam: raster.Camera, point, text, dx=-190, dy=-84,
     if k > 0.85:
         tag(c, text, (q[0], q[1] - 6 if dx < 0 else q[1] - 6), color=color,
             alpha=alpha * clamp((k - 0.85) / 0.15), size=size,
-            align="left" if dx >= 0 else "right")
+            align="left" if dx >= 0 else "right",
+            stroke=max(2.0, size * 0.11))     # labels ride over busy steel
     return p

@@ -1,0 +1,72 @@
+[
+ {
+  "repo": "heygen-com/hyperframes",
+  "commit": "49b1df378a26",
+  "date": "2026-12-05"
+ },
+ {
+  "repo": "heygen-com/hyperframes-community-skills",
+  "commit": "ba7a0bb6d356",
+  "date": "2026-09-24"
+ },
+ {
+  "repo": "vibegameengine/video-motion-craft",
+  "commit": "c17ab30ee376",
+  "date": "2026-09-07"
+ },
+ {
+  "repo": "Vincentwei1021/video-shotcraft",
+  "commit": "c358f0c84e17",
+  "date": "2026-12-04"
+ },
+ {
+  "repo": "artemnovitckii/claude-animation-skills",
+  "commit": "86f70106c9ae",
+  "date": "2026-11-17"
+ },
+ {
+  "repo": "feitangyuan/onetake",
+  "commit": "10ca725efa17",
+  "date": "2026-12-03"
+ },
+ {
+  "repo": "lemomo-ai/lemo-opuscar",
+  "commit": "439b98af08b0",
+  "date": "2026-11-26"
+ },
+ {
+  "repo": "kajisho5/ffmpeg-skill",
+  "commit": "213d61c1f152",
+  "date": "2026-12-05"
+ },
+ {
+  "repo": "MastroMimmo/ffmpeg-skill",
+  "commit": "ce2750ebcc39",
+  "date": "2026-03-16"
+ },
+ {
+  "repo": "haowjy/creative-writing-skills",
+  "commit": "62b1d65eb72d",
+  "date": "2026-12-04"
+ },
+ {
+  "repo": "Jakeschincariol/youtube-agent-skill",
+  "commit": "a2feb2104981",
+  "date": "2026-09-16"
+ },
+ {
+  "repo": "Jakeschincariol/instagram-agent-skill",
+  "commit": "d03c56bb598b",
+  "date": "2026-09-13"
+ },
+ {
+  "repo": "goinsidemachines/blender-shorts-agent",
+  "commit": "59e3edc0ff3e",
+  "date": "2026-11-26"
+ },
+ {
+  "repo": "JonnyBurger/remotion",
+  "commit": "?",
+  "date": "?"
+ }
+]

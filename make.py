@@ -78,10 +78,12 @@ def main(argv=None):
                   dur=tl.total)
 
     print("== side-cars")
-    with open(os.path.join(args.outdir, f"{slug}.srt"), "w") as f:
+    srt = os.path.join(args.outdir, f"{slug}.srt")
+    with open(srt, "w") as f:
         f.write(subs.srt(tl.captions))
     with open(os.path.join(args.outdir, f"{slug}.vtt"), "w") as f:
         f.write(subs.vtt(tl.captions))
+    render.mux_subs(mp4, srt)          # the reel carries its own captions
     thumbnail(tl, 3.4, os.path.join(args.outdir, f"{slug}-thumb.jpg"))
     with open(os.path.join(args.outdir, f"{slug}-post.json"), "w") as f:
         json.dump({"title": tl.spec["post"]["title"],

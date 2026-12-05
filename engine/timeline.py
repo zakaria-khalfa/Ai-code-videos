@@ -108,12 +108,13 @@ def spread(tokens, start: float, dur: float):
 class Ctx:
     """What a scene gets to draw with: its own clock, its words, its length."""
 
-    def __init__(self, shot: Shot, st: float, T: float):
+    def __init__(self, shot: Shot, st: float, T: float, poster: bool = False):
         self.shot = shot
         self.id = shot.id
         self.st = st
         self.dur = shot.dur
         self.T = T
+        self.poster = poster      # the cover render: geometry only, no chrome
 
     def line(self, vo: str) -> Span:
         return self.shot.lines.get(vo, Span(0.0, self.dur))

@@ -5,12 +5,12 @@
     "height": 1920,
     "fps": 30.0,
     "audio_codec": "aac",
-    "bitrate_kbps": 1905,
-    "size_mb": 14.67
+    "bitrate_kbps": 1945,
+    "size_mb": 14.98
   },
   "audio": {
-    "integrated_lufs": -14.3,
-    "lra": 2.5
+    "integrated_lufs": -15.4,
+    "lra": 2.4
   },
   "captions": {
     "caption_y": 1360,
@@ -28,11 +28,134 @@
   "frames": {
     "frames": 1848,
     "sampled": 42,
-    "luma_mean": 25.6,
-    "luma_min": 3.4,
+    "luma_mean": 20.8,
+    "luma_min": 2.7,
     "darkest": "01845.jpg",
     "captions_in_range": true,
     "captions": 38
   },
-  "ok": true
+  "ok": true,
+  "audits": {
+    "onetake": {
+      "ok": false,
+      "shots": "0.00,5.82,10.73,24.01,36.23,46.33,53.06",
+      "legs": {
+        "cadence": {
+          "state": "PASS",
+          "detail": "shot lengths [5.82, 4.91, 13.28, 12.22, 10.1, 6.73, 8.52]  CV 0.34 (need >= 0.25)"
+        },
+        "rest": {
+          "state": "FAIL",
+          "detail": "still 0.114  longest quiet 2.67 s"
+        },
+        "burst": {
+          "state": "WARN",
+          "detail": "no burst \u2014 fine for a concept without hits; --ref holds it to a reference"
+        },
+        "not-flat": {
+          "state": "PASS",
+          "detail": "row-profile variation 0.47 (advisory, >= 0.35)"
+        },
+        "audio": {
+          "state": "FAIL",
+          "detail": "peak -2.2 dBFS  clipped 0  quiet 0.153"
+        }
+      },
+      "raw_tail": [
+        "",
+        "  PASS  cadence    shot lengths [5.82, 4.91, 13.28, 12.22, 10.1, 6.73, 8.52]  CV 0.34 (need >= 0.25)",
+        "  FAIL  rest       still 0.114  longest quiet 2.67 s",
+        "  WARN  burst      no burst \u2014 fine for a concept without hits; --ref holds it to a reference",
+        "  PASS  not-flat   row-profile variation 0.47 (advisory, >= 0.35)",
+        "  FAIL  audio      peak -2.2 dBFS  clipped 0  quiet 0.153",
+        "",
+        "VERDICT: FAIL"
+      ]
+    },
+    "ffmpeg_reels": {
+      "ok": true,
+      "failed": 0,
+      "warnings": 0,
+      "rows": [
+        {
+          "check": "duration",
+          "status": "PASS",
+          "value": "61.60s",
+          "expected": "<= 90s"
+        },
+        {
+          "check": "aspect",
+          "status": "PASS",
+          "value": "9:16",
+          "expected": "9:16/4:5/1:1"
+        },
+        {
+          "check": "resolution",
+          "status": "PASS",
+          "value": "1080x1920",
+          "expected": "short side >= 1080"
+        },
+        {
+          "check": "fps",
+          "status": "PASS",
+          "value": "30",
+          "expected": "<= 60"
+        },
+        {
+          "check": "vfr",
+          "status": "PASS",
+          "value": "constant",
+          "expected": "constant"
+        },
+        {
+          "check": "video codec",
+          "status": "PASS",
+          "value": "h264",
+          "expected": "h264/hevc"
+        },
+        {
+          "check": "pixel format",
+          "status": "PASS",
+          "value": "yuv420p",
+          "expected": "yuv420p (8-bit 4:2:0)"
+        },
+        {
+          "check": "colour",
+          "status": "PASS",
+          "value": "untagged (players assume bt709)",
+          "expected": "bt709/bt709 tagged (or HDR)"
+        },
+        {
+          "check": "file size",
+          "status": "PASS",
+          "value": "14.3 MB",
+          "expected": "<= 4096 MB"
+        },
+        {
+          "check": "audio",
+          "status": "PASS",
+          "value": "aac 2ch 48000Hz",
+          "expected": "present"
+        },
+        {
+          "check": "subtitles",
+          "status": "PASS",
+          "value": "1 (eng)",
+          "expected": "every track tagged with its language"
+        },
+        {
+          "check": "loudness",
+          "status": "PASS",
+          "value": "-15.4 LUFS",
+          "expected": "-14 \u00b1 2 LUFS"
+        },
+        {
+          "check": "true peak",
+          "status": "PASS",
+          "value": "-1.8 dBTP",
+          "expected": "<= -1 dBTP (+0.1 dB tolerance)"
+        }
+      ]
+    }
+  }
 }

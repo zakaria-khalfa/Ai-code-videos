@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.mp4
+*.mp3
+*.gif
+*.jpg
+*.png
+*.wav
+*.webm
+*.mkv
+*.avi
+*.mov
