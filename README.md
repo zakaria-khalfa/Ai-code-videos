@@ -22,6 +22,6 @@ The supplied frames show the score teaser, question one, and the visible opening
 
 Re-render the original cut with `python render_3as_maths.py` after installing `requirements-video.txt`.
 
-`3as-derivative-variations-reference-cut.mp4` is a second, longer-paced cut of the same lesson. It applies the reference study's sequential card reveals, extra reading holds, 30 fps pacing, and a distinct high-contrast mathematical end card. Render it with `python render_3as_maths_reference_cut.py` using the same dependencies.
+`3as-derivative-variations-reference-cut.mp4` is the redesigned 37.9-second, silent 1080×1920, 30 fps lesson. It preserves the original mathematics and sequence while applying the French reference's persistent progress header, blue section badges, orange lesson pill, rounded information cards, staggered entrances, aligned sign/variation tables, an accurate labeled parabola, and a high-contrast navy conclusion card. Render it with `python render_3as_maths_reference_cut.py` using the same dependencies.
 
 The comparative frame study and contact sheets are in `reference-analysis/`; the complete 30 fps JPEG frame extraction for both supplied references is archived in `reference-frames-30fps.zip`.
