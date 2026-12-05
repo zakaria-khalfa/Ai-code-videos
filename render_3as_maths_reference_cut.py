@@ -153,13 +153,13 @@ def draw_header(img, section: int, t: float):
     d=ImageDraw.Draw(img)
     # Small series-style wordmark and restrained book mark.
     book_alpha=round(255*reveal(t,0,.22))
-    bx,by=332,28
+    bx,by=306,28
     d.rounded_rectangle((bx-14,by-10,bx-1,by+9),radius=3,
                         fill=rgba(WHITE,book_alpha),outline=rgba(BLUE,book_alpha),width=1)
     d.rounded_rectangle((bx+1,by-10,bx+14,by+9),radius=3,
                         fill=rgba(WHITE,book_alpha),outline=rgba(BLUE,book_alpha),width=1)
     d.line((bx,by-8,bx,by+8),fill=rgba(ORANGE,book_alpha),width=2)
-    put_text(d,(354,28),"SmartStudyDZ",13,NAVY,bold=True,alpha=book_alpha)
+    put_text(d,(329,28),"SmartStudyDZ",13,NAVY,bold=True,anchor="lm",alpha=book_alpha)
 
     # Eight compact lesson markers; completed nodes fill in, the active node pops.
     y=72
@@ -183,9 +183,17 @@ def draw_header(img, section: int, t: float):
             "جدول التغيّرات","منهجية الحل","التمثيل البياني","الخلاصة"]
     put_text(d,(342,119),titles[section-1],23,NAVY,bold=True,rtl=True,
              alpha=round(255*reveal(t,0,.32)))
-    nbox=(550,94,594,140)
-    d.rounded_rectangle(nbox,radius=12,fill=BLUE)
-    put_text(d,((nbox[0]+nbox[2])//2,(nbox[1]+nbox[3])//2),str(section),22,WHITE,bold=True)
+    active=reveal(t,0,.36)
+    cx,cy=572,117
+    bw,bh=34+10*active,36+10*active
+    d.rounded_rectangle((cx-bw//2,cy-bh//2,cx+bw//2,cy+bh//2),
+                        radius=round(10+3*active),fill=BLUE)
+    # The chapter numeral rolls upward from the preceding section, then settles.
+    if section>1:
+        put_text(d,(cx,cy-round(13*active)),str(section-1),20,WHITE,bold=True,
+                 alpha=round(255*(1-active)))
+    put_text(d,(cx,cy+round(13*(1-active))),str(section),22,WHITE,bold=True,
+             alpha=round(255*active))
     pill(d,(360,166),"Dérivées & Variations",ORANGE,WHITE,16,t=t,start=.08,horizontal=17)
     put_text(d,(360,198),"3AS  •  Mathématiques",13,MUTED,bold=True,alpha=round(255*reveal(t,.14,.3)))
 
@@ -449,7 +457,7 @@ def render():
              "-f","rawvideo","-pix_fmt","rgb24","-s:v",f"{W}x{H}",
              "-r",str(FPS),"-i","-","-an","-vf",
              f"scale={OUT_W}:{OUT_H}:flags=lanczos","-c:v","libx264",
-             "-preset","medium","-crf","17","-pix_fmt","yuv420p",
+             "-preset","medium","-crf","15","-pix_fmt","yuv420p",
              "-movflags","+faststart","-metadata",
              "title=3AS Maths — dérivées et variations (French-reference redesign)",
              "-metadata","comment=Silent 1080x1920 educational lesson, 30 fps",
