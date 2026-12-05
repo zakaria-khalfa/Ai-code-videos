@@ -1,0 +1,15 @@
+# tooling / environment
+.venv/
+.libs/
+.refs/
+__pycache__/
+*.pyc
+
+# node
+node_modules/
+viewer/dist/
+.vite/
+
+# scratch
+*.log
+*.blend1
