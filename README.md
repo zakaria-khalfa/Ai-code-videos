@@ -21,3 +21,9 @@ The supplied frames show the score teaser, question one, and the visible opening
 `3as-derivative-variations.mp4` is a separate, original silent vertical lesson on studying the variations of `f(x) = x² − 4x + 3`. It follows the Reel-inspired visual language—pale dotted background, navy/orange chips, rounded white cards, and progressive reveals—without reusing the Reel screenshots. The Arabic/French explanation derives `f′(x) = 2(x − 2)`, finds the sign change at `x = 2`, and concludes that the minimum is `−1`. Its animation uses follower-style character reveals, elastic card/chip pops, outline-to-solid heading text, a write-on underline, a brief derivative glitch, animated dividers/checkmarks, and a pop-in parabola PiP.
 
 Re-render it with `python render_3as_maths.py` after installing `requirements-video.txt`.
+
+## PIXO — 8-bit × low-poly animated short
+
+`8bit-lowpoly/output/pixo-8bit-lowpoly.mp4` is a 24-second, silent 720×1280 cartoon drawn entirely with code (Python + Pillow): PIXO, a cartridge-knight in a fox-ear hood, guards the Last Save Point — popping in for the title, introducing himself in a speech bubble, running and jumping a chasm to collect coins, thinking then slashing a pixel glitch-bug, and celebrating a Level Up at the save crystal. The character is authored on a small integer grid with a limited palette and flat triangular facets (8-bit crunch × low-poly shading), rendered at 180×320 and upscaled ×4 with nearest-neighbour; the same renderer produces the character sheet and the 20-pose sheet in `8bit-lowpoly/output/`.
+
+See `8bit-lowpoly/CONCEPT.md` for the full concept bible (story, style rules, palette, character spec, pose library, shot list). Re-render with `python make_sheets.py` and `python render_8bit_lowpoly.py` inside `8bit-lowpoly/` after installing `requirements-video.txt`.
