@@ -131,3 +131,44 @@ Wider shots? Raise `LW/LH` and `SCALE`. New pose? Add arm/leg targets to
 1. **“PIXO Learns to Code”** — think pose at a floating code board, `print("hello")` gag.
 2. **“Boss: The Deadline”** — sprint-sword pose vs. a giant glitch-bug, level-up ending.
 3. **Study reels** — present/point poses beside equation cards (fits this repo’s other videos).
+
+---
+
+## 7. Level 1 — the playable explainer (v2, with sound)
+
+`output/pixo-level1-variations.mp4` — **86.7 s · 720×1280 · 24 fps · voice + chiptune + SFX**
+(`render_pixo_level.py` + `soundtrack.py`, voice lines in `audio/vo/line0–5.mp3`).
+
+PIXO now plays a **Mario-like side-scrolling level** (bigger sprite, u=3.9 ≈ 40 % of frame
+height, camera locked, parallax peaks/hills/clouds) while explaining **the variations of
+`f(x) = x² − 4x + 3`**, one step per zone — the timeline is built from the actual voice-clip
+durations, so narration, gameplay and captions stay in sync:
+
+| Zone | Voice line | Terrain gimmick | On screen |
+|---|---|---|---|
+| Title (front view) | intro | — | "PIXO · LEVEL 1 — VARIATIONS", PRESS START |
+| 0 · intro run | intro cont. | flat ground, START sign, first coins | WORLD 1 chip + coin HUD |
+| 1 · derive | "Step one…" | raised platforms to hop up | chip: `STEP 1 · DERIVE · f′(x)=2x−4` |
+| 2 · zero | "Step two…" | coin arc, **? block** bonk, **chasm jump** | chip: `STEP 2 · ZERO · x=2` |
+| 3 · sign | "Step three…" | stairs up → plateau → stairs down (**− flag**, **+ flag**) | chip: `STEP 3 · SIGN · −/+` |
+| 4 · minimum | "Step four…" | **parabola valley** — ride down then up | chip: `STEP 4 · MIN f(2)=−1`, `MIN −1` label at the vertex |
+| Finale (front view) | "Level complete!…" | save crystal, rotating rays, confetti | `LEVEL UP!` / `GAME SAVED!` |
+| End card | (music outro) | three PIXOs | `LEVEL 2 · COMING SOON` |
+
+**Dynamic captions:** a bottom caption bar shows the current line chunked into ≤8-word
+pieces with **word-by-word gold highlighting** timed to the voice (chunk timings are
+proportional to text length within each clip; operators are merged with their numbers,
+e.g. `−4x`, `f(x)=`, so highlights land on whole math tokens).
+
+**Sound (100 % synthesized in `soundtrack.py`, numpy):**
+- Original chiptune loop — square-wave lead over a C–G–Am–F progression at 138 BPM,
+  triangle bass, noise hats, sine kick — **ducked under the voice**.
+- Retro SFX scheduled from gameplay events: coin pickup, jump sweep, landing thud,
+  ?-block bump + coin, checkpoint arpeggios at each step, power-up + save ding at the finale.
+- Voice lines are the `audio/vo/line*.mp3` recordings; swap them (same filenames) and
+  the level re-times itself from their durations. `DISPLAY` texts in
+  `render_pixo_level.py` are the caption/board wording.
+
+Re-render: `python render_pixo_level.py` (needs `numpy` — added to
+`../requirements-video.txt`) or `--preview` for stills in `output/preview2/`.
+The mix WAV is its intermediate (`audio/mix.wav`, regenerated each run, not committed).

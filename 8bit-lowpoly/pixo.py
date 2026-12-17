@@ -390,9 +390,9 @@ def draw_pixo_front(draw, cx, bottom, u, pose=None):
 SIDE_RUN = {
     # phase: (front leg (knee, foot), back leg (knee, foot))
     0: (((15.5, 31.0), (18.5, 33.2)), ((8.5, 31.6), (6.0, 33.4))),    # contact stride
-    1: (((13.0, 31.2), (14.5, 31.6)), ((11.0, 30.2), (12.5, 30.6))),  # passing / crossover
+    1: (((14.6, 31.2), (16.8, 33.5)), ((10.4, 30.2), (12.2, 30.4))),  # passing: front plants, back swings
     2: (((15.0, 29.8), (17.5, 30.4)), ((8.0, 30.4), (7.5, 31.8))),    # air extension
-    3: (((12.5, 30.4), (11.5, 32.0)), ((12.0, 29.6), (15.0, 30.2))),  # opposite passing
+    3: (((12.8, 31.0), (12.6, 33.7)), ((12.6, 29.6), (15.8, 30.6))),  # opposite passing: front plants
 }
 SIDE_POSES_STATIC = {
     "stand": (((12.8, 31.6), (12.6, 33.4)), ((9.6, 31.6), (9.4, 33.4))),
@@ -407,7 +407,7 @@ def _boot_side(draw, g: Grid, foot, toe=(1, 0.25), dark=False):
     brown = PAL["brown_sh"] if dark else PAL["brown"]
     tx, ty = toe
     g.poly(draw, [(fx - 1.2, fy - 1.4), (fx + 1.0, fy - 1.4),
-                  (fx + 1.0 + tx * 1.6, fy + ty * 1.6), (fx + 1.0 + tx * 1.6, fy + 1.0),
+                  (fx + 1.0 + tx * 2.1, fy + ty * 2.1), (fx + 1.0 + tx * 2.1, fy + 1.0),
                   (fx - 1.2, fy + 0.9)], brown)
 
 
@@ -446,8 +446,8 @@ def draw_pixo_side(draw, cx, bottom, u, pose=None):
     # --- back leg (dark) then front leg
     for knee, foot, dark, main in ((bk, bf, True, False), (fk, ff, False, True)):
         skin = PAL["skin_sh"] if dark else PAL["skin"]
-        g.limb(draw, hip, knee, 2.4, PAL["shorts_sh"] if dark else PAL["shorts"])
-        g.limb(draw, knee, foot, 1.9, skin)
+        g.limb(draw, hip, knee, 2.7, PAL["shorts_sh"] if dark else PAL["shorts"])
+        g.limb(draw, knee, foot, 2.2, skin)
         toe = (1, 0.5) if foot[1] > 32.6 else (1, -0.15)
         _boot_side(draw, g, foot, toe, dark)
 
@@ -532,8 +532,8 @@ def draw_pixo_side(draw, cx, bottom, u, pose=None):
         g.poly(draw, [(15.2 + hx, 15.9), (16.4 + hx, 16.1), (16.1 + hx, 17.7), (15.3 + hx, 17.5)], PAL["mouth"])
         g.poly(draw, [(15.5 + hx, 17.0), (16.1 + hx, 17.1), (16.0 + hx, 17.6), (15.6 + hx, 17.5)], PAL["tongue"])
     elif p["mouth"] == "grin":
-        g.rect(draw, 14.95 + hx, 15.8, 1.15, 1.25, PAL["white"])
-        g.rect(draw, 14.95 + hx, 15.8, 1.15, 0.4, PAL["mouth"])
+        g.rect(draw, 14.8 + hx, 15.6, 0.95, 1.2, PAL["white"])
+        g.rect(draw, 14.8 + hx, 15.6, 0.95, 0.4, PAL["mouth"])
     else:  # smile tick
         g.poly(draw, [(14.9 + hx, 15.9), (16.0 + hx, 16.2), (15.9 + hx, 17.0), (15.0 + hx, 16.8)], PAL["mouth"])
 
