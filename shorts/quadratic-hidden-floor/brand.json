@@ -1,0 +1,28 @@
+{
+  "channel": {
+    "name": "SmartStudyDZ",
+    "handle": ""
+  },
+  "host": {
+    "use_host": false
+  },
+  "voice": {
+    "provider": "Arena speech generation",
+    "voice_name": "user-selected masculine narration voice",
+    "voice_id": "voice-00",
+    "model": "not specified",
+    "accent": "English; specific accent not recorded",
+    "persona": "warm, conversational narrator",
+    "language": "English",
+    "commercial_use_confirmed": false
+  },
+  "format": {
+    "width": 720,
+    "height": 1280,
+    "fps": 24
+  },
+  "workspace": {
+    "projects_folder": "shorts/quadratic-hidden-floor",
+    "renders_folder": "shorts/quadratic-hidden-floor"
+  }
+}
